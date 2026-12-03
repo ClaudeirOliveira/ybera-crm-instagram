@@ -1,0 +1,1544 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+    <head>
+        <script src="https://myhub.ia.br/canvas-vendor/tailwind.js"></script>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Atendimento Ybera — MVP</title>
+        <style>
+            :root {
+                --ink: #202337;
+                --muted: #74798d;
+                --line: #e8e9ef;
+                --bg: #f6f7fb;
+                --white: #fff;
+                --purple: #7555d9;
+                --purple-dark: #5d3fc0;
+                --lav: #f1edff;
+                --pink: #e9a6c5;
+                --green: #26856c;
+                --amber: #ad7416;
+                --red: #bb4e62;
+                --shadow: 0 12px 30px rgba(34,31,72,.07)
+            }
+
+            * {
+                box-sizing: border-box
+            }
+
+            body {
+                margin: 0;
+                background: var(--bg);
+                color: var(--ink);
+                font-family: Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+                font-size: 14px
+            }
+
+            button,input,select,textarea {
+                font: inherit
+            }
+
+            button {
+                cursor: pointer
+            }
+
+            .app {
+                min-height: 100vh;
+                display: grid;
+                grid-template-columns: 248px minmax(0,1fr)
+            }
+
+            .sidebar {
+                background: #fff;
+                border-right: 1px solid var(--line);
+                padding: 24px 16px;
+                display: flex;
+                flex-direction: column;
+                gap: 24px
+            }
+
+            .brand {
+                display: flex;
+                align-items: center;
+                gap: 11px;
+                padding: 0 8px
+            }
+
+            .brandmark {
+                width: 40px;
+                height: 40px;
+                border-radius: 13px;
+                background: linear-gradient(145deg,#9b7bf0,#5f45c7);
+                display: grid;
+                place-items: center;
+                color: white;
+                font-weight: 800;
+                font-size: 18px;
+                box-shadow: 0 6px 16px #7555d933
+            }
+
+            .brand h1 {
+                font-size: 15px;
+                line-height: 1.15;
+                margin: 0
+            }
+
+            .brand small {
+                display: block;
+                color: var(--muted);
+                font-size: 11px;
+                margin-top: 4px;
+                font-weight: 500
+            }
+
+            .nav-label {
+                font-size: 10px;
+                text-transform: uppercase;
+                letter-spacing: .12em;
+                color: #a0a3b1;
+                font-weight: 800;
+                padding: 0 11px;
+                margin-bottom: -13px
+            }
+
+            .nav {
+                display: grid;
+                gap: 5px
+            }
+
+            .nav button {
+                border: 0;
+                background: transparent;
+                color: #62677b;
+                text-align: left;
+                padding: 11px 12px;
+                border-radius: 10px;
+                display: flex;
+                gap: 12px;
+                align-items: center;
+                font-weight: 650
+            }
+
+            .nav button:hover {
+                background: #f7f5fc;
+                color: var(--purple)
+            }
+
+            .nav button.active {
+                background: var(--lav);
+                color: var(--purple-dark)
+            }
+
+            .nav-ico {
+                width: 19px;
+                text-align: center;
+                font-size: 17px
+            }
+
+            .sidebar-note {
+                margin-top: auto;
+                background: #faf8ff;
+                border: 1px solid #eee8ff;
+                border-radius: 14px;
+                padding: 14px;
+                color: #5e5871;
+                font-size: 12px;
+                line-height: 1.55
+            }
+
+            .sidebar-note strong {
+                display: block;
+                color: #39334d;
+                margin-bottom: 4px
+            }
+
+            .profile {
+                border-top: 1px solid var(--line);
+                padding: 15px 8px 0;
+                display: flex;
+                align-items: center;
+                gap: 10px
+            }
+
+            .avatar {
+                width: 36px;
+                height: 36px;
+                border-radius: 50%;
+                background: #f3dfe9;
+                color: #8d4e70;
+                display: grid;
+                place-items: center;
+                font-weight: 800;
+                flex: none
+            }
+
+            .profile b {
+                font-size: 12px
+            }
+
+            .profile small {
+                display: block;
+                color: var(--muted);
+                font-size: 11px;
+                margin-top: 3px
+            }
+
+            .main {
+                min-width: 0
+            }
+
+            .topbar {
+                height: 76px;
+                background: rgba(255,255,255,.9);
+                border-bottom: 1px solid var(--line);
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: 0 32px;
+                position: sticky;
+                top: 0;
+                z-index: 5;
+                backdrop-filter: blur(12px)
+            }
+
+            .crumb {
+                color: var(--muted);
+                font-size: 12px
+            }
+
+            .crumb b {
+                color: var(--ink);
+                font-size: 13px
+            }
+
+            .top-right {
+                display: flex;
+                align-items: center;
+                gap: 12px
+            }
+
+            .demo-pill {
+                font-size: 11px;
+                background: #fff7e8;
+                color: #93651d;
+                padding: 7px 10px;
+                border-radius: 99px;
+                border: 1px solid #f5e6c4;
+                font-weight: 700
+            }
+
+            .content {
+                padding: 28px 32px 48px;
+                max-width: 1450px;
+                margin: auto
+            }
+
+            .page-head {
+                display: flex;
+                align-items: flex-start;
+                justify-content: space-between;
+                gap: 16px;
+                margin-bottom: 23px
+            }
+
+            h2 {
+                font-size: 24px;
+                letter-spacing: -.03em;
+                margin: 0 0 6px
+            }
+
+            .sub {
+                margin: 0;
+                color: var(--muted);
+                font-size: 13px;
+                line-height: 1.55
+            }
+
+            .btn {
+                border: 1px solid var(--line);
+                background: #fff;
+                color: #4f5264;
+                border-radius: 9px;
+                padding: 9px 13px;
+                font-weight: 700;
+                font-size: 12px;
+                display: inline-flex;
+                align-items: center;
+                gap: 7px
+            }
+
+            .btn:hover {
+                border-color: #c9c1e7;
+                background: #fcfbff
+            }
+
+            .btn.primary {
+                background: var(--purple);
+                border-color: var(--purple);
+                color: white
+            }
+
+            .btn.primary:hover {
+                background: var(--purple-dark)
+            }
+
+            .btn.soft {
+                background: var(--lav);
+                color: var(--purple-dark);
+                border-color: #e7deff
+            }
+
+            .grid {
+                display: grid;
+                gap: 16px
+            }
+
+            .stats {
+                grid-template-columns: repeat(4,minmax(0,1fr));
+                margin-bottom: 18px
+            }
+
+            .card {
+                background: #fff;
+                border: 1px solid var(--line);
+                border-radius: 14px;
+                padding: 18px;
+                box-shadow: 0 2px 5px #26204b05
+            }
+
+            .stat-label {
+                color: var(--muted);
+                font-size: 12px;
+                font-weight: 650
+            }
+
+            .stat-value {
+                font-size: 27px;
+                font-weight: 800;
+                letter-spacing: -.04em;
+                margin: 10px 0 4px
+            }
+
+            .stat-foot {
+                color: #898da0;
+                font-size: 11px
+            }
+
+            .stat-icon {
+                width: 34px;
+                height: 34px;
+                border-radius: 10px;
+                background: var(--lav);
+                color: var(--purple);
+                display: grid;
+                place-items: center;
+                font-size: 16px;
+                float: right
+            }
+
+            .two-col {
+                grid-template-columns: 1.3fr 1fr
+            }
+
+            .section-title {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                margin-bottom: 14px
+            }
+
+            .section-title h3 {
+                font-size: 14px;
+                margin: 0
+            }
+
+            .text-link {
+                border: 0;
+                background: transparent;
+                color: var(--purple);
+                font-size: 12px;
+                font-weight: 700
+            }
+
+            .list {
+                display: grid;
+                gap: 9px
+            }
+
+            .row-item {
+                display: flex;
+                align-items: center;
+                gap: 11px;
+                padding: 11px 0;
+                border-bottom: 1px solid #f0f0f4
+            }
+
+            .row-item:last-child {
+                border-bottom: 0;
+                padding-bottom: 0
+            }
+
+            .row-item .meta {
+                min-width: 0;
+                flex: 1
+            }
+
+            .row-item b {
+                font-size: 12px;
+                display: block
+            }
+
+            .row-item small {
+                font-size: 11px;
+                color: var(--muted);
+                display: block;
+                margin-top: 4px;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis
+            }
+
+            .badge {
+                display: inline-flex;
+                align-items: center;
+                gap: 5px;
+                border-radius: 999px;
+                padding: 5px 8px;
+                font-size: 10px;
+                font-weight: 750;
+                background: #f2f3f6;
+                color: #686d7e;
+                white-space: nowrap
+            }
+
+            .badge.purple {
+                background: #f0ebff;
+                color: #684bc4
+            }
+
+            .badge.green {
+                background: #e7f5f0;
+                color: #24745e
+            }
+
+            .badge.amber {
+                background: #fff5df;
+                color: #926719
+            }
+
+            .badge.pink {
+                background: #fff0f5;
+                color: #a75275
+            }
+
+            .dot {
+                width: 7px;
+                height: 7px;
+                border-radius: 50%;
+                background: #e0a637;
+                display: inline-block
+            }
+
+            .notice {
+                background: #f8f6ff;
+                border: 1px solid #eae3ff;
+                border-radius: 12px;
+                padding: 13px 15px;
+                color: #5e5778;
+                font-size: 12px;
+                line-height: 1.55;
+                margin-bottom: 18px
+            }
+
+            .notice strong {
+                color: #3d3659
+            }
+
+            .inbox-layout {
+                display: grid;
+                grid-template-columns: 300px minmax(0,1fr);
+                gap: 15px;
+                min-height: 580px
+            }
+
+            .inbox-list {
+                padding: 0;
+                overflow: hidden
+            }
+
+            .inbox-head {
+                padding: 16px;
+                border-bottom: 1px solid var(--line)
+            }
+
+            .inbox-head h3 {
+                margin: 0 0 11px;
+                font-size: 14px
+            }
+
+            .search {
+                width: 100%;
+                border: 1px solid var(--line);
+                background: #fafafe;
+                border-radius: 9px;
+                padding: 10px 11px;
+                outline: none;
+                font-size: 12px
+            }
+
+            .search:focus,input:focus,select:focus,textarea:focus {
+                border-color: #b6a6ed;
+                box-shadow: 0 0 0 3px #7555d91a;
+                outline: none
+            }
+
+            .thread-list {
+                max-height: 500px;
+                overflow: auto
+            }
+
+            .thread {
+                display: flex;
+                gap: 10px;
+                padding: 13px 14px;
+                border-bottom: 1px solid #f0f0f4;
+                cursor: pointer
+            }
+
+            .thread:hover,.thread.selected {
+                background: #f8f6ff
+            }
+
+            .thread .meta {
+                min-width: 0;
+                flex: 1
+            }
+
+            .thread-top {
+                display: flex;
+                justify-content: space-between;
+                gap: 8px
+            }
+
+            .thread-top b {
+                font-size: 12px
+            }
+
+            .thread-top small {
+                font-size: 10px;
+                color: #999
+            }
+
+            .thread .preview {
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                color: var(--muted);
+                font-size: 11px;
+                margin-top: 5px
+            }
+
+            .conversation {
+                padding: 0;
+                display: flex;
+                flex-direction: column;
+                min-height: 580px;
+                overflow: hidden
+            }
+
+            .conv-head {
+                padding: 14px 17px;
+                border-bottom: 1px solid var(--line);
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 10px
+            }
+
+            .conv-person {
+                display: flex;
+                align-items: center;
+                gap: 10px
+            }
+
+            .conv-person b {
+                font-size: 13px
+            }
+
+            .conv-person small {
+                display: block;
+                color: var(--muted);
+                margin-top: 3px;
+                font-size: 11px
+            }
+
+            .conv-controls {
+                display: flex;
+                gap: 8px;
+                align-items: center
+            }
+
+            .compact-select {
+                border: 1px solid var(--line);
+                border-radius: 8px;
+                padding: 8px 9px;
+                color: #55596b;
+                background: #fff;
+                font-size: 11px;
+                max-width: 180px
+            }
+
+            .messages {
+                padding: 20px;
+                display: flex;
+                flex-direction: column;
+                gap: 12px;
+                overflow: auto;
+                flex: 1;
+                min-height: 200px;
+                background: linear-gradient(#fff,#fdfdff)
+            }
+
+            .msg {
+                max-width: 78%;
+                padding: 11px 13px;
+                border-radius: 14px;
+                font-size: 12px;
+                line-height: 1.55
+            }
+
+            .msg.in {
+                align-self: flex-start;
+                background: #f1f1f6;
+                border-bottom-left-radius: 4px;
+                color: #42465a
+            }
+
+            .msg.out {
+                align-self: flex-end;
+                background: #eee8ff;
+                border-bottom-right-radius: 4px;
+                color: #493c78
+            }
+
+            .msg time {
+                display: block;
+                font-size: 9px;
+                color: #9a9baa;
+                margin-top: 5px;
+                text-align: right
+            }
+
+            .reply-box {
+                border-top: 1px solid var(--line);
+                padding: 14px 16px
+            }
+
+            .suggestion-label {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-bottom: 8px
+            }
+
+            .suggestion-label b {
+                font-size: 11px
+            }
+
+            .suggestion-label span {
+                font-size: 10px;
+                color: var(--green);
+                font-weight: 700
+            }
+
+            textarea {
+                width: 100%;
+                resize: vertical;
+                min-height: 76px;
+                border: 1px solid var(--line);
+                border-radius: 10px;
+                padding: 11px;
+                font-size: 12px;
+                line-height: 1.5;
+                color: #44485a
+            }
+
+            .reply-actions {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 10px;
+                margin-top: 9px
+            }
+
+            .reply-hint {
+                font-size: 10px;
+                color: var(--muted)
+            }
+
+            .toolbar {
+                display: flex;
+                gap: 8px;
+                align-items: center
+            }
+
+            .table-wrap {
+                overflow: auto
+            }
+
+            table {
+                border-collapse: collapse;
+                width: 100%;
+                min-width: 700px
+            }
+
+            th {
+                text-align: left;
+                font-size: 10px;
+                text-transform: uppercase;
+                letter-spacing: .07em;
+                color: #9296a5;
+                padding: 11px 12px;
+                border-bottom: 1px solid var(--line)
+            }
+
+            td {
+                padding: 13px 12px;
+                border-bottom: 1px solid #f0f0f4;
+                font-size: 12px;
+                vertical-align: middle
+            }
+
+            .person-cell {
+                display: flex;
+                align-items: center;
+                gap: 9px
+            }
+
+            .person-cell b {
+                display: block
+            }
+
+            .person-cell small {
+                display: block;
+                color: var(--muted);
+                font-size: 10px;
+                margin-top: 3px
+            }
+
+            .table-select {
+                border: 1px solid var(--line);
+                border-radius: 7px;
+                background: white;
+                padding: 7px 8px;
+                color: #55596b;
+                font-size: 11px;
+                max-width: 190px
+            }
+
+            .agenda-grid {
+                grid-template-columns: 1fr 1fr
+            }
+
+            .appointment {
+                border: 1px solid var(--line);
+                border-radius: 11px;
+                padding: 13px;
+                display: flex;
+                gap: 12px;
+                align-items: flex-start
+            }
+
+            .datebox {
+                min-width: 48px;
+                text-align: center;
+                border-radius: 9px;
+                background: var(--lav);
+                color: var(--purple-dark);
+                padding: 8px 5px
+            }
+
+            .datebox strong {
+                display: block;
+                font-size: 17px
+            }
+
+            .datebox small {
+                font-size: 9px;
+                text-transform: uppercase;
+                font-weight: 800
+            }
+
+            .appointment b {
+                font-size: 12px
+            }
+
+            .appointment p {
+                margin: 4px 0;
+                color: var(--muted);
+                font-size: 11px;
+                line-height: 1.5
+            }
+
+            .appointment .appt-meta {
+                display: flex;
+                gap: 7px;
+                flex-wrap: wrap;
+                margin-top: 7px
+            }
+
+            .form-grid {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 12px
+            }
+
+            .field {
+                display: grid;
+                gap: 6px
+            }
+
+            .field.full {
+                grid-column: 1/-1
+            }
+
+            .field label {
+                font-size: 11px;
+                color: #626679;
+                font-weight: 700
+            }
+
+            .field input,.field select,.field textarea {
+                width: 100%;
+                border: 1px solid var(--line);
+                border-radius: 8px;
+                padding: 10px 11px;
+                background: #fff;
+                font-size: 12px;
+                color: #42465a
+            }
+
+            .faq-grid {
+                grid-template-columns: 1fr 1fr
+            }
+
+            .faq-card h4 {
+                margin: 0 0 8px;
+                font-size: 13px
+            }
+
+            .faq-card p {
+                margin: 0;
+                color: var(--muted);
+                font-size: 12px;
+                line-height: 1.6
+            }
+
+            .faq-card .tagline {
+                margin-top: 12px
+            }
+
+            .product-box {
+                border: 1px solid #eee7ff;
+                background: #faf8ff;
+                border-radius: 13px;
+                padding: 16px
+            }
+
+            .product-box h3 {
+                margin: 0 0 7px;
+                font-size: 14px
+            }
+
+            .product-box p {
+                font-size: 12px;
+                line-height: 1.6;
+                color: #6e6980;
+                margin: 0 0 12px
+            }
+
+            .link-row {
+                display: flex;
+                gap: 8px
+            }
+
+            .link-row input {
+                flex: 1;
+                min-width: 0;
+                border: 1px solid var(--line);
+                border-radius: 8px;
+                padding: 10px;
+                font-size: 12px
+            }
+
+            .empty {
+                padding: 35px 15px;
+                text-align: center;
+                color: var(--muted);
+                font-size: 12px
+            }
+
+            .modal-backdrop {
+                position: fixed;
+                inset: 0;
+                background: #17162b66;
+                z-index: 20;
+                display: grid;
+                place-items: center;
+                padding: 18px
+            }
+
+            .modal {
+                width: min(520px,100%);
+                background: white;
+                border-radius: 16px;
+                padding: 21px;
+                box-shadow: 0 20px 70px #17162b33
+            }
+
+            .modal-head {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-bottom: 16px
+            }
+
+            .modal-head h3 {
+                margin: 0;
+                font-size: 16px
+            }
+
+            .close {
+                border: 0;
+                background: transparent;
+                font-size: 22px;
+                color: #85899a
+            }
+
+            .toast {
+                position: fixed;
+                bottom: 20px;
+                right: 20px;
+                background: #26243a;
+                color: white;
+                padding: 11px 15px;
+                border-radius: 10px;
+                font-size: 12px;
+                z-index: 30;
+                box-shadow: var(--shadow)
+            }
+
+            .mobile-menu {
+                display: none
+            }
+
+            @media(max-width: 1000px) {
+                .app {
+                    grid-template-columns:210px 1fr
+                }
+
+                .content {
+                    padding: 23px 20px
+                }
+
+                .topbar {
+                    padding: 0 20px
+                }
+
+                .stats {
+                    grid-template-columns: repeat(2,1fr)
+                }
+
+                .inbox-layout {
+                    grid-template-columns: 260px minmax(0,1fr)
+                }
+            }
+
+            @media(max-width: 720px) {
+                .app {
+                    display:block
+                }
+
+                .sidebar {
+                    display: none
+                }
+
+                .topbar {
+                    height: 62px;
+                    padding: 0 15px
+                }
+
+                .content {
+                    padding: 20px 14px 35px
+                }
+
+                .page-head {
+                    align-items: center
+                }
+
+                .page-head .btn {
+                    font-size: 11px;
+                    padding: 9px
+                }
+
+                .top-right .demo-pill {
+                    display: none
+                }
+
+                .mobile-menu {
+                    display: inline-flex
+                }
+
+                .stats {
+                    gap: 10px
+                }
+
+                .stat-value {
+                    font-size: 23px
+                }
+
+                .card {
+                    padding: 14px
+                }
+
+                .two-col,.agenda-grid,.faq-grid {
+                    grid-template-columns: 1fr
+                }
+
+                .inbox-layout {
+                    grid-template-columns: 1fr;
+                    min-height: 0
+                }
+
+                .inbox-list {
+                    max-height: 270px
+                }
+
+                .thread-list {
+                    max-height: 210px
+                }
+
+                .conversation {
+                    min-height: 520px
+                }
+
+                .conv-head {
+                    align-items: flex-start;
+                    flex-direction: column
+                }
+
+                .conv-controls {
+                    width: 100%
+                }
+
+                .conv-controls select {
+                    flex: 1;
+                    max-width: none
+                }
+
+                .msg {
+                    max-width: 90%
+                }
+
+                .reply-actions {
+                    align-items: flex-start;
+                    flex-direction: column
+                }
+
+                .toolbar {
+                    width: 100%;
+                    justify-content: flex-end
+                }
+
+                .form-grid {
+                    grid-template-columns: 1fr
+                }
+
+                .field.full {
+                    grid-column: auto
+                }
+
+                .table-wrap {
+                    margin: 0 -4px
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <div class="app">
+            <aside class="sidebar">
+                <div class="brand">
+                    <div class="brandmark">Y</div>
+                    <div>
+                        <h1>
+                            Atendimento Ybera<small>CRM da influenciadora</small>
+                        </h1>
+                    </div>
+                </div>
+                <div class="nav-label">Workspace</div>
+                <nav class="nav" id="nav">
+                    <button data-view="dashboard">
+                        <span class="nav-ico">⌂</span>Visão geral
+                    </button>
+                    <button data-view="inbox">
+                        <span class="nav-ico">◌</span>Caixa de entrada <span class="badge purple" id="inboxCount">2</span>
+                    </button>
+                    <button data-view="crm">
+                        <span class="nav-ico">▤</span>Contatos e CRM
+                    </button>
+                    <button data-view="agenda">
+                        <span class="nav-ico">▦</span>Agendamentos
+                    </button>
+                    <button data-view="faq">
+                        <span class="nav-ico">✦</span>Dúvidas frequentes
+                    </button>
+                </nav>
+                <div class="nav-label">Preferências</div>
+                <nav class="nav">
+                    <button data-view="settings">
+                        <span class="nav-ico">⚙</span>Configurações
+                    </button>
+                </nav>
+                <div class="sidebar-note">
+                    <strong>Atendimento com aprovação</strong>A IA ajuda a preparar respostas. Você revisa e envia pelo canal original.
+                </div>
+                <div class="profile">
+                    <div class="avatar">Y</div>
+                    <div>
+                        <b>Responsável pela conta</b>
+                        <small>Perfil profissional</small>
+                    </div>
+                </div>
+            </aside>
+            <main class="main">
+                <header class="topbar">
+                    <button class="btn mobile-menu" id="mobileMenu">☰ Menu</button>
+                    <div class="crumb">
+                        Ybera Paris &nbsp;›&nbsp;<b id="crumb">Visão geral</b>
+                    </div>
+                    <div class="top-right">
+                        <span class="demo-pill">● Protótipo com dados de exemplo</span>
+                        <div class="avatar">Y</div>
+                    </div>
+                </header>
+                <div class="content" id="content"></div>
+            </main>
+        </div>
+        <div id="overlay"></div>
+        <div id="toastRoot"></div>
+        <script>
+            const stages = ["Novo contato", "Em atendimento", "Necessidade identificada", "Oportunidade", "Informações enviadas", "Aguardando retorno", "Agendamento", "Venda concluída", "Pós-venda", "Encerrado"];
+            const contacts = [{
+                id: 1,
+                name: "Mariana Costa",
+                user: "@marianacosta",
+                interest: "Rotina para cabelos ressecados",
+                stage: "Em atendimento",
+                type: "Comercial",
+                last: "Oi! Como devo usar esse produto na minha rotina?",
+                time: "09:42",
+                unread: true,
+                messages: [{
+                    from: "in",
+                    text: "Oi! Estou vendo os produtos para cabelo ressecado. Como devo usar esse produto na minha rotina?",
+                    time: "09:38"
+                }, {
+                    from: "out",
+                    text: "Oi, Mariana! Posso te ajudar a encontrar a orientação correta. Qual produto você está usando?",
+                    time: "09:40"
+                }, {
+                    from: "in",
+                    text: "É o que vi no seu story. Como devo usar?",
+                    time: "09:42"
+                }]
+            }, {
+                id: 2,
+                name: "Camila Oliveira",
+                user: "@camila.oliveira",
+                interest: "Dúvida sobre modo de uso",
+                stage: "Aguardando retorno",
+                type: "Comercial",
+                last: "Obrigada, vou conferir o rótulo!",
+                time: "Ontem",
+                unread: true,
+                messages: [{
+                    from: "in",
+                    text: "Tenho uma dúvida sobre a frequência de uso do produto.",
+                    time: "Ontem, 16:10"
+                }, {
+                    from: "out",
+                    text: "Claro! Me diga o nome exato do produto para eu localizar a orientação aprovada.",
+                    time: "Ontem, 16:14"
+                }, {
+                    from: "in",
+                    text: "Obrigada, vou conferir o rótulo!",
+                    time: "Ontem, 16:18"
+                }]
+            }, {
+                id: 3,
+                name: "Juliana Martins",
+                user: "@ju.martins",
+                interest: "Orientação personalizada",
+                stage: "Oportunidade",
+                type: "Comercial",
+                last: "Podemos conversar por vídeo?",
+                time: "Ter",
+                unread: false,
+                messages: [{
+                    from: "in",
+                    text: "Meu caso é um pouco específico. Você teria um horário para conversar por vídeo?",
+                    time: "Ter, 14:20"
+                }]
+            }, {
+                id: 4,
+                name: "Ana Paula",
+                user: "@anapaula",
+                interest: "Conversa pessoal",
+                stage: "Encerrado",
+                type: "Pessoal",
+                last: "Vi sua viagem! Que lugar lindo 😊",
+                time: "Seg",
+                unread: false,
+                messages: [{
+                    from: "in",
+                    text: "Vi sua viagem! Que lugar lindo 😊",
+                    time: "Seg, 11:05"
+                }]
+            }];
+            let appointments = [{
+                id: 1,
+                contact: "Juliana Martins",
+                day: "2026-12-04",
+                time: "14:30",
+                channel: "WhatsApp vídeo",
+                note: "Dúvidas específicas sobre rotina capilar"
+            }, {
+                id: 2,
+                contact: "Mariana Costa",
+                day: "2026-12-05",
+                time: "10:00",
+                channel: "Chamada",
+                note: "A confirmar com a cliente"
+            }];
+            let affiliateLink = "";
+            let selectedId = 1
+              , view = "dashboard"
+              , filterText = "";
+            const faqs = [{
+                q: "Como saber a forma correta de usar um produto?",
+                a: "Confira as instruções do rótulo e as orientações oficiais do produto. Se a dúvida continuar, envie o nome exato do produto e, se necessário, ofereça um atendimento individual.",
+                tag: "Modo de uso"
+            }, {
+                q: "Onde posso comprar os produtos?",
+                a: "Você pode conferir os produtos e concluir a compra pelo meu link de afiliada. Selecione o produto desejado para ver as informações e condições disponíveis na loja.",
+                tag: "Compra"
+            }, {
+                q: "Com que frequência devo usar?",
+                a: "A frequência pode variar conforme o produto e as instruções do fabricante. Evite recomendar uma frequência sem confirmar a orientação oficial específica.",
+                tag: "Rotina"
+            }, {
+                q: "Tenho uma situação específica. Como posso tirar dúvidas?",
+                a: "Se as dúvidas frequentes não resolverem sua questão, podemos combinar um horário para conversar por Direct, WhatsApp em vídeo ou chamada.",
+                tag: "Agendamento"
+            }];
+            const titleMap = {
+                dashboard: "Visão geral",
+                inbox: "Caixa de entrada",
+                crm: "Contatos e CRM",
+                agenda: "Agendamentos",
+                faq: "Dúvidas frequentes",
+                settings: "Configurações"
+            };
+            const content = document.getElementById("content");
+            function esc(s) {
+                return String(s ?? "").replace(/[&<>"']/g, c => ({
+                    "&": "&amp;",
+                    "<": "&lt;",
+                    ">": "&gt;",
+                    '"': "&quot;",
+                    "'": "&#39;"
+                }[c]));
+            }
+            function initials(name) {
+                return name.split(" ").slice(0, 2).map(x => x[0]).join("").toUpperCase()
+            }
+            function stageOptions(current) {
+                return stages.map(s => `<option ${current === s ? "selected" : ""}>${esc(s)}</option>`).join("")
+            }
+            function setView(v) {
+                view = v;
+                document.getElementById("crumb").textContent = titleMap[v];
+                document.querySelectorAll(".nav button[data-view]").forEach(b => b.classList.toggle("active", b.dataset.view === v));
+                render()
+            }
+            function pageHead(title, sub, action="") {
+                return `<div class="page-head"><div><h2>${title}</h2><p class="sub">${sub}</p></div>${action}</div>`
+            }
+            function render() {
+                document.getElementById("inboxCount").textContent = contacts.filter(c => c.unread && c.type !== "Pessoal").length;
+                if (view === "dashboard")
+                    renderDashboard();
+                if (view === "inbox")
+                    renderInbox();
+                if (view === "crm")
+                    renderCRM();
+                if (view === "agenda")
+                    renderAgenda();
+                if (view === "faq")
+                    renderFAQ();
+                if (view === "settings")
+                    renderSettings();
+                document.querySelectorAll(".nav button[data-view]").forEach(b => b.classList.toggle("active", b.dataset.view === view));
+            }
+            function renderDashboard() {
+                const pending = contacts.filter(c => c.type === "Comercial" && c.stage !== "Encerrado" && c.stage !== "Venda concluída").length;
+                const upcoming = appointments.filter(a => a.day >= "2026-12-03").length;
+                const recent = contacts.filter(c => c.type === "Comercial").slice(0, 4);
+                content.innerHTML = pageHead("Bom dia 👋", "Seu espaço para organizar conversas, acompanhar oportunidades e preparar respostas.", "<button class='btn primary' data-goto='inbox'>◌ Abrir caixa de entrada</button>") + `
+ <div class="notice"><strong>Importante:</strong> este protótipo não está conectado ao Instagram. As conversas abaixo são exemplos; nenhuma mensagem é enviada automaticamente.</div>
+ <div class="grid stats">
+  <div class="card"><span class="stat-icon">◌</span><div class="stat-label">Conversas pendentes</div><div class="stat-value">${pending}</div><div class="stat-foot">Acompanhe as conversas comerciais</div></div>
+  <div class="card"><span class="stat-icon">♙</span><div class="stat-label">Contatos ativos</div><div class="stat-value">${contacts.filter(c => c.type === "Comercial").length}</div><div class="stat-foot">No seu funil de atendimento</div></div>
+  <div class="card"><span class="stat-icon">▦</span><div class="stat-label">Próximos agendamentos</div><div class="stat-value">${upcoming}</div><div class="stat-foot">Direct, WhatsApp vídeo ou chamada</div></div>
+  <div class="card"><span class="stat-icon">✓</span><div class="stat-label">Vendas concluídas</div><div class="stat-value">${contacts.filter(c => c.stage === "Venda concluída").length}</div><div class="stat-foot">Compra feita pelo link de afiliada</div></div>
+ </div>
+ <div class="grid two-col">
+  <section class="card"><div class="section-title"><h3>Conversas para acompanhar</h3><button class="text-link" data-goto="inbox">Ver caixa de entrada →</button></div><div class="list">${recent.map(c => `<div class="row-item"><div class="avatar">${initials(c.name)}</div><div class="meta"><b>${esc(c.name)}</b><small>${esc(c.last)}</small></div><span class="badge ${c.unread ? "amber" : "purple"}">${esc(c.stage)}</span></div>`).join("")}</div></section>
+  <section class="card"><div class="section-title"><h3>Próximos agendamentos</h3><button class="text-link" data-goto="agenda">Ver agenda →</button></div><div class="list">${appointments.slice(0, 3).map(a => `<div class="row-item"><div class="datebox"><strong>${new Date(a.day + "T12:00:00").getDate()}</strong><small>${new Date(a.day + "T12:00:00").toLocaleDateString("pt-BR", {
+                    month: "short"
+                })}</small></div><div class="meta"><b>${esc(a.contact)} · ${esc(a.time)}</b><small>${esc(a.channel)} — ${esc(a.note)}</small></div></div>`).join("") || `<div class="empty">Nenhum agendamento cadastrado.</div>`}</div></section>
+ </div>`;
+            }
+            function renderInbox() {
+                const c = contacts.find(x => x.id === selectedId) || contacts[0];
+                const filtered = contacts.filter(x => (x.name + " " + x.user + " " + x.last).toLowerCase().includes(filterText.toLowerCase()));
+                content.innerHTML = pageHead("Caixa de entrada", "Organize mensagens e prepare respostas para revisar antes de enviar.") + `
+ <div class="notice"><strong>Modo de segurança:</strong> as sugestões são rascunhos. Revise e envie manualmente no Instagram ou no canal correspondente.</div>
+ <div class="inbox-layout">
+ <section class="card inbox-list"><div class="inbox-head"><h3>Conversas <span class="badge">${contacts.length}</span></h3><input class="search" id="threadSearch" placeholder="Buscar conversa..." value="${esc(filterText)}"></div><div class="thread-list">${filtered.map(x => `<div class="thread ${x.id === selectedId ? "selected" : ""}" data-thread="${x.id}"><div class="avatar">${initials(x.name)}</div><div class="meta"><div class="thread-top"><b>${esc(x.name)}</b><small>${esc(x.time)}</small></div><div class="preview">${esc(x.last)}</div><div style="margin-top:7px"><span class="badge ${x.type === "Pessoal" ? "pink" : "purple"}">${esc(x.type)}</span> <span class="badge">${esc(x.stage)}</span></div></div></div>`).join("") || `<div class="empty">Nenhuma conversa encontrada.</div>`}</div></section>
+ <section class="card conversation">
+  <div class="conv-head"><div class="conv-person"><div class="avatar">${initials(c.name)}</div><div><b>${esc(c.name)} <span style="font-weight:500;color:#8c8fa0">${esc(c.user)}</span></b><small>Interesse: ${esc(c.interest)}</small></div></div>
+   <div class="conv-controls"><select class="compact-select" id="classify"><option ${c.type === "Comercial" ? "selected" : ""}>Comercial</option><option ${c.type === "Pessoal" ? "selected" : ""}>Pessoal</option><option ${c.type === "Ignorar" ? "selected" : ""}>Ignorar</option></select><select class="compact-select" id="inboxStage">${stageOptions(c.stage)}</select></div>
+  </div>
+  <div class="messages">${c.messages.map(m => `<div class="msg ${m.from}">${esc(m.text)}<time>${esc(m.time)}</time></div>`).join("")}</div>
+  <div class="reply-box"><div class="suggestion-label"><b>Rascunho de resposta</b><span>✦ Sugestão para revisão</span></div><textarea id="replyText" placeholder="Clique em “Preparar sugestão” para criar um rascunho editável..."></textarea><div class="reply-actions"><span class="reply-hint">Não enviamos mensagens por aqui.</span><div class="toolbar"><button class="btn soft" id="suggestBtn">✦ Preparar sugestão</button><button class="btn" id="copyBtn">Copiar texto</button></div></div></div>
+ </section>
+ </div>`;
+            }
+            function renderCRM() {
+                content.innerHTML = pageHead("Contatos e CRM", "Acompanhe cada pessoa desde a primeira dúvida até o pós-venda.", "<button class='btn primary' id='addContact'>＋ Novo contato</button>") + `
+ <div class="notice">Use as etapas para acompanhar o atendimento. A classificação como pessoal ou comercial é manual para respeitar o uso misto do perfil.</div>
+ <section class="card"><div class="section-title"><h3>${contacts.length} contatos cadastrados</h3><input class="search" id="crmSearch" style="max-width:250px" placeholder="Buscar nome ou interesse..."></div>
+ <div class="table-wrap"><table><thead><tr><th>Contato</th><th>Tipo</th><th>Interesse</th><th>Etapa</th><th>Próxima ação</th></tr></thead><tbody id="crmRows">${contacts.map(c => `<tr data-search="${esc((c.name + " " + c.user + " " + c.interest).toLowerCase())}"><td><div class="person-cell"><div class="avatar">${initials(c.name)}</div><div><b>${esc(c.name)}</b><small>${esc(c.user)}</small></div></div></td><td><span class="badge ${c.type === "Pessoal" ? "pink" : "purple"}">${esc(c.type)}</span></td><td>${esc(c.interest)}</td><td><select class="table-select" data-stage-id="${c.id}">${stageOptions(c.stage)}</select></td><td>${c.stage === "Agendamento" ? "Confirmar horário" : c.stage === "Aguardando retorno" ? "Fazer acompanhamento" : c.stage === "Venda concluída" ? "Acompanhar pós-venda" : "Responder dúvida"}</td></tr>`).join("")}</tbody></table></div></section>`;
+            }
+            function renderAgenda() {
+                content.innerHTML = pageHead("Agendamentos", "Registre conversas individuais para dúvidas que não foram resolvidas pelas respostas frequentes.", "<button class='btn primary' id='addAppointment'>＋ Novo agendamento</button>") + `
+ <div class="notice"><strong>Canais disponíveis:</strong> Direct, WhatsApp em vídeo ou chamada. Nesta versão, o sistema registra o compromisso, mas não envia convites nem lembretes automaticamente.</div>
+ <div class="grid agenda-grid">${appointments.length ? appointments.map(a => {
+                    const d = new Date(a.day + "T12:00:00");
+                    return `<div class="card appointment"><div class="datebox"><strong>${d.getDate()}</strong><small>${d.toLocaleDateString("pt-BR", {
+                        month: "short"
+                    })}</small></div><div style="flex:1"><b>${esc(a.contact)} · ${esc(a.time)}</b><p>${esc(a.note || "Sem observações.")}</p><div class="appt-meta"><span class="badge purple">${esc(a.channel)}</span><span class="badge">${d.toLocaleDateString("pt-BR", {
+                        weekday: "long"
+                    })}</span></div></div><button class="btn" data-delete-appt="${a.id}" aria-label="Excluir">×</button></div>`
+                }
+                ).join("") : `<div class="card empty">Ainda não há agendamentos. Use “Novo agendamento” para registrar um horário.</div>`}</div>`;
+            }
+            function renderFAQ() {
+                content.innerHTML = pageHead("Dúvidas frequentes", "Respostas-base para orientar conversas sobre produtos, compra e atendimentos individuais.") + `<div class="notice"><strong>Importante:</strong> cadastre orientações corretas e atuais. Não recomende modo de uso, frequência ou resultados sem confirmar as informações oficiais do produto.</div>
+ <div class="grid faq-grid">${faqs.map(f => `<article class="card faq-card"><h4>${esc(f.q)}</h4><p>${esc(f.a)}</p><div class="tagline"><span class="badge purple">${esc(f.tag)}</span></div></article>`).join("")}
+ <article class="product-box"><h3>🔗 Link de afiliada</h3><p>O cliente conclui a compra diretamente pela loja, usando seu link de afiliada. Você pode cadastrar o link quando estiver com ele.</p><div class="link-row"><input id="affiliateInput" type="url" placeholder="Cole aqui seu link de afiliada" value="${esc(affiliateLink)}"><button class="btn primary" id="saveAffiliate">Salvar</button></div></article>
+ <article class="card faq-card"><h4>Atendimento individual</h4><p>Quando a dúvida for específica e não estiver coberta pelas informações aprovadas, ofereça um horário por Direct, WhatsApp em vídeo ou chamada.</p><div class="tagline"><span class="badge green">Agendamento</span></div></article></div>`;
+            }
+            function renderSettings() {
+                content.innerHTML = pageHead("Configurações", "Preferências e informações básicas deste protótipo.") + `<div class="grid two-col"><section class="card"><div class="section-title"><h3>Como funciona o atendimento</h3></div><div class="list">
+ <div class="row-item"><span class="badge green">Ativo</span><div class="meta"><b>Sugestões, não envio automático</b><small>Você revisa e envia cada mensagem pelo canal original.</small></div></div>
+ <div class="row-item"><span class="badge purple">Manual</span><div class="meta"><b>Classificação das conversas</b><small>Marque cada conversa como comercial, pessoal ou ignorar.</small></div></div>
+ <div class="row-item"><span class="badge amber">MVP</span><div class="meta"><b>Agenda dentro do sistema</b><small>Direct, WhatsApp em vídeo ou chamada.</small></div></div>
+ </div></section><section class="card"><div class="section-title"><h3>Limites atuais do protótipo</h3></div><p class="sub">Este protótipo ainda não conecta à API do Instagram, não recebe mensagens reais, não salva dados em banco de dados e não envia notificações. As informações inseridas ficam apenas nesta sessão de demonstração.</p><br><button class="btn soft" data-goto="faq">Cadastrar link de afiliada →</button></section></div>`;
+            }
+            function showToast(msg) {
+                const root = document.getElementById("toastRoot");
+                root.innerHTML = `<div class="toast">${esc(msg)}</div>`;
+                setTimeout( () => root.innerHTML = "", 2600)
+            }
+            function makeSuggestion(c) {
+                if (c.type === "Pessoal")
+                    return "Oi! Obrigada pelo carinho 😊";
+                const text = (c.last + " " + c.interest).toLowerCase();
+                if (text.includes("vídeo") || text.includes("chamada") || text.includes("específico"))
+                    return "Claro! Se as dúvidas frequentes não resolverem sua questão, podemos combinar um horário para conversar. Você prefere Direct, WhatsApp em vídeo ou chamada? Me diga qual canal e alguns horários que funcionam para você.";
+                if (text.includes("link") || text.includes("compr") || text.includes("afili"))
+                    return affiliateLink ? `Você pode conferir os produtos e concluir a compra pelo meu link de afiliada: ${affiliateLink} Se precisar, me diga qual produto você procura.` : "Você pode conferir os produtos e concluir a compra pelo meu link de afiliada. Vou te enviar o link por aqui; se precisar, me diga qual produto você procura.";
+                if (text.includes("frequência"))
+                    return "A frequência pode variar conforme o produto e as instruções do fabricante. Pode me dizer o nome exato do produto? Assim confirmo a orientação aprovada antes de te responder.";
+                return "Oi! Obrigada por me chamar 😊 Para eu te orientar com segurança, você pode me dizer o nome exato do produto e qual é sua dúvida? A forma de uso deve seguir as instruções oficiais do produto. Se for uma situação mais específica, podemos combinar um horário para conversar.";
+            }
+            function openModal(kind) {
+                const isContact = kind === "contact";
+                document.getElementById("overlay").innerHTML = `<div class="modal-backdrop"><div class="modal"><div class="modal-head"><h3>${isContact ? "Adicionar contato" : "Novo agendamento"}</h3><button class="close" id="closeModal">×</button></div>
+ <form id="modalForm"><div class="form-grid">
+ ${isContact ? `<div class="field"><label>Nome</label><input name="name" required placeholder="Nome da cliente"></div><div class="field"><label>Usuário do Instagram</label><input name="user" placeholder="@usuario"></div><div class="field full"><label>Interesse ou dúvida</label><input name="interest" placeholder="Ex.: modo de uso, rotina capilar"></div><div class="field"><label>Classificação</label><select name="type"><option>Comercial</option><option>Pessoal</option></select></div><div class="field"><label>Etapa</label><select name="stage">${stageOptions("Novo contato")}</select></div>` : `<div class="field"><label>Contato</label><select name="contact" required>${contacts.filter(c => c.type === "Comercial").map(c => `<option>${esc(c.name)}</option>`).join("")}<option>Outro contato</option></select></div><div class="field"><label>Canal</label><select name="channel"><option>Direct</option><option>WhatsApp vídeo</option><option>Chamada</option></select></div><div class="field"><label>Data</label><input type="date" name="day" required value="2026-12-04"></div><div class="field"><label>Horário</label><input type="time" name="time" required value="14:00"></div><div class="field full"><label>Observações</label><input name="note" placeholder="Dúvida ou assunto do atendimento"></div>`}
+ <div class="field full" style="display:flex;justify-content:flex-end;margin-top:6px"><button class="btn primary" type="submit">${isContact ? "Adicionar contato" : "Salvar agendamento"}</button></div>
+ </div></form></div></div>`;
+            }
+            document.addEventListener("click", e => {
+                const goto = e.target.closest("[data-goto]");
+                if (goto) {
+                    setView(goto.dataset.goto);
+                    return
+                }
+                const nav = e.target.closest("[data-view]");
+                if (nav) {
+                    setView(nav.dataset.view);
+                    return
+                }
+                const thread = e.target.closest("[data-thread]");
+                if (thread) {
+                    selectedId = Number(thread.dataset.thread);
+                    const c = contacts.find(x => x.id === selectedId);
+                    c.unread = false;
+                    render();
+                    return
+                }
+                if (e.target.id === "suggestBtn") {
+                    const c = contacts.find(x => x.id === selectedId);
+                    document.getElementById("replyText").value = makeSuggestion(c);
+                    return
+                }
+                if (e.target.id === "copyBtn") {
+                    const t = document.getElementById("replyText");
+                    if (!t.value.trim()) {
+                        showToast("Prepare ou escreva uma sugestão primeiro.");
+                        return
+                    }
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(t.value).then( () => showToast("Texto copiado. Cole no canal original para enviar."), () => showToast("Selecione e copie o texto manualmente."))
+                    } else {
+                        t.select();
+                        showToast("Texto selecionado. Copie e cole no canal original.")
+                    }
+                    return
+                }
+                if (e.target.id === "addContact") {
+                    openModal("contact");
+                    return
+                }
+                if (e.target.id === "addAppointment") {
+                    openModal("appointment");
+                    return
+                }
+                if (e.target.id === "closeModal" || e.target.classList.contains("modal-backdrop")) {
+                    document.getElementById("overlay").innerHTML = "";
+                    return
+                }
+                if (e.target.id === "saveAffiliate") {
+                    affiliateLink = document.getElementById("affiliateInput").value.trim();
+                    showToast(affiliateLink ? "Link de afiliada salvo nesta sessão." : "Link removido.");
+                    return
+                }
+                const del = e.target.closest("[data-delete-appt]");
+                if (del) {
+                    appointments = appointments.filter(a => a.id !== Number(del.dataset.deleteAppt));
+                    render();
+                    showToast("Agendamento removido.");
+                    return
+                }
+                if (e.target.id === "mobileMenu") {
+                    const existing = document.getElementById("mobileNav");
+                    if (existing) {
+                        existing.remove();
+                        return
+                    }
+                    const menu = document.createElement("div");
+                    menu.id = "mobileNav";
+                    menu.style.cssText = "position:fixed;top:62px;left:10px;right:10px;background:white;border:1px solid #e8e9ef;border-radius:12px;padding:8px;z-index:15;box-shadow:0 12px 30px #2222";
+                    menu.innerHTML = Object.entries(titleMap).map( ([k,v]) => `<button data-view="${k}" style="display:block;width:100%;text-align:left;padding:12px;border:0;background:white;border-radius:8px;color:#34364a">${v}</button>`).join("");
+                    document.body.appendChild(menu);
+                    return
+                }
+            }
+            );
+            document.addEventListener("change", e => {
+                if (e.target.id === "classify") {
+                    const c = contacts.find(x => x.id === selectedId);
+                    c.type = e.target.value;
+                    render();
+                    showToast("Classificação atualizada.");
+                }
+                if (e.target.id === "inboxStage") {
+                    const c = contacts.find(x => x.id === selectedId);
+                    c.stage = e.target.value;
+                    render();
+                    showToast("Etapa atualizada.");
+                }
+                const sid = e.target.dataset.stageId;
+                if (sid) {
+                    const c = contacts.find(x => x.id === Number(sid));
+                    c.stage = e.target.value;
+                    render();
+                    showToast("Etapa atualizada.");
+                }
+            }
+            );
+            document.addEventListener("input", e => {
+                if (e.target.id === "threadSearch") {
+                    filterText = e.target.value;
+                    const pos = e.target.selectionStart;
+                    renderInbox();
+                    const i = document.getElementById("threadSearch");
+                    i.focus();
+                    i.setSelectionRange(pos, pos)
+                }
+                if (e.target.id === "crmSearch") {
+                    const val = e.target.value.toLowerCase();
+                    document.querySelectorAll("#crmRows tr").forEach(r => r.style.display = r.dataset.search.includes(val) ? "" : "none")
+                }
+            }
+            );
+            document.addEventListener("submit", e => {
+                if (e.target.id !== "modalForm")
+                    return;
+                e.preventDefault();
+                const fd = new FormData(e.target);
+                if (fd.has("name")) {
+                    const name = fd.get("name").trim();
+                    const c = {
+                        id: Date.now(),
+                        name,
+                        user: fd.get("user") || "@novo-contato",
+                        interest: fd.get("interest") || "Não informado",
+                        stage: fd.get("stage"),
+                        type: fd.get("type"),
+                        last: "Contato adicionado ao CRM",
+                        time: "Agora",
+                        unread: false,
+                        messages: [{
+                            from: "in",
+                            text: "Contato registrado manualmente no CRM.",
+                            time: "Agora"
+                        }]
+                    };
+                    contacts.unshift(c);
+                    selectedId = c.id;
+                    showToast("Contato adicionado ao CRM.");
+                    setView("crm")
+                } else {
+                    appointments.unshift({
+                        id: Date.now(),
+                        contact: fd.get("contact"),
+                        day: fd.get("day"),
+                        time: fd.get("time"),
+                        channel: fd.get("channel"),
+                        note: fd.get("note")
+                    });
+                    showToast("Agendamento registrado.");
+                    setView("agenda")
+                }
+                document.getElementById("overlay").innerHTML = "";
+            }
+            );
+            setView("dashboard");
+        </script>
+    </body>
+</html>
