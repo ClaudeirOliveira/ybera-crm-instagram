@@ -152,15 +152,49 @@ app.post("/webhook", async (req, res) => {
   try {
     let savedCount = 0;
     const entries = Array.isArray(req.body.entry) ? req.body.entry : [];
+    const diagnostics = {
+      object: typeof req.body.object === "string" ? req.body.object : "ausente",
+      entries: entries.length,
+      messagingEvents: 0,
+      changeEvents: 0,
+      inboundMessageEvents: 0,
+      echoes: 0,
+      ignoredNonMessageEvents: 0,
+      savedMessages: 0,
+      changeFields: []
+    };
 
     for (const entry of entries) {
-      const events = Array.isArray(entry.messaging) ? entry.messaging : [];
+      const events = Array.isArray(entry?.messaging) ? entry.messaging : [];
+      const changes = Array.isArray(entry?.changes) ? entry.changes : [];
+
+      diagnostics.messagingEvents += events.length;
+      diagnostics.changeEvents += changes.length;
+
+      for (const change of changes) {
+        if (
+          typeof change?.field === "string" &&
+          !diagnostics.changeFields.includes(change.field)
+        ) {
+          diagnostics.changeFields.push(change.field);
+        }
+      }
 
       for (const event of events) {
-        const senderId = event.sender?.id;
-        const message = event.message;
+        const senderId = event?.sender?.id;
+        const message = event?.message;
 
-        if (!senderId || !message || message.is_echo) continue;
+        if (message?.is_echo) {
+          diagnostics.echoes += 1;
+          continue;
+        }
+
+        if (!senderId || !message) {
+          diagnostics.ignoredNonMessageEvents += 1;
+          continue;
+        }
+
+        diagnostics.inboundMessageEvents += 1;
 
         const text = typeof message.text === "string"
           ? message.text.trim()
@@ -196,10 +230,11 @@ app.post("/webhook", async (req, res) => {
         });
 
         savedCount += 1;
+        diagnostics.savedMessages = savedCount;
       }
     }
 
-    console.log(`Webhook validado. Mensagens gravadas no Supabase: ${savedCount}.`);
+    console.log(`Webhook processado. Diagnóstico: ${JSON.stringify(diagnostics)}.`);
     return res.sendStatus(200);
   } catch (error) {
     console.error("Falha ao processar webhook:", error.message);
