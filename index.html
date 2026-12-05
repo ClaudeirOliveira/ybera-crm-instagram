@@ -1,3 +1,116 @@
+// 1) No HTML, adicione novalidate ao formulário de login:
+// Troque:
+// <form id="loginForm" class="form-stack">
+// Por:
+<form id="loginForm" class="form-stack" novalidate>
+
+// 2) Substitua a função handleLogin(event) inteira por esta:
+async function handleLogin(event) {
+  event.preventDefault();
+
+  const formElement = event.currentTarget;
+  const emailInput = formElement.elements.email;
+  const passwordInput = formElement.elements.password;
+  const button = $("#loginButton");
+
+  clearError(loginError);
+
+  if (!emailInput.value.trim()) {
+    showError("Digite seu e-mail.", loginError);
+    emailInput.focus();
+    return;
+  }
+
+  if (emailInput.validity.typeMismatch) {
+    showError("Digite um endereço de e-mail válido.", loginError);
+    emailInput.focus();
+    return;
+  }
+
+  if (!passwordInput.value) {
+    showError("Digite sua senha.", loginError);
+    passwordInput.focus();
+    return;
+  }
+
+  if (!supabaseClient) {
+    showError("A conexão de autenticação não iniciou. Atualize a página e tente novamente.", loginError);
+    return;
+  }
+
+  const form = new FormData(formElement);
+  button.disabled = true;
+  button.textContent = "Entrando...";
+
+  try {
+    const { data, error } = await supabaseClient.auth.signInWithPassword({
+      email: String(form.get("email") || "").trim(),
+      password: String(form.get("password") || "")
+    });
+
+    if (error) {
+      const message = String(error.message || "");
+      if (message.toLowerCase().includes("invalid login credentials")) {
+        throw new Error("E-mail ou senha incorretos. Confira os dados e tente novamente.");
+      }
+      throw error;
+    }
+
+    if (!data?.user) {
+      throw new Error("O Supabase não confirmou o usuário. Tente entrar novamente.");
+    }
+
+    showApp(data.user);
+    await loadData();
+  } catch (error) {
+    showError(
+      "Não foi possível entrar: " + (error?.message || "verifique a conexão e tente novamente."),
+      loginError
+    );
+  } finally {
+    button.disabled = false;
+    button.textContent = "Entrar no painel";
+  }
+}
+
+// 3) Logo após a função handleLogin, registre o envio diretamente no formulário:
+$("#loginForm").addEventListener("submit", handleLogin);
+
+// 4) No listener geral de submit, remova esta linha para não executar o login duas vezes:
+// if (event.target.id === "loginForm") handleLogin(event);
+
+// 5) Na criação do cliente, substitua a chamada createClient por esta:
+if (window.supabase?.createClient) {
+  supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY,
+    {
+      auth: {
+        persistSession: false,
+        autoRefreshToken: false,
+        detectSessionInUrl: false
+      }
+    }
+  );
+} else {
+  showError("A biblioteca do Supabase não carregou. Verifique a conexão com a internet.", loginError);
+}
+
+// 6) Substitua o bloco de inicialização que chama getSession() por este.
+// Não restaura sessão ao abrir ou atualizar a página; o acesso começa no login.
+if (supabaseClient) {
+  supabaseClient.auth.onAuthStateChange((event) => {
+    if (event === "SIGNED_OUT") {
+      currentUser = null;
+      contacts = [];
+      messages = [];
+      faqItems = [];
+      activeView = "dashboard";
+      showLogin();
+    }
+  });
+}
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head><script src="https://myhub.ia.br/canvas-vendor/tailwind.js"></script>
