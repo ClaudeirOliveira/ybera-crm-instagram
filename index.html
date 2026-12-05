@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><script src="https://myhub.ia.br/canvas-vendor/tailwind.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f5fb">
+  <title>Atendimento Ybera — CRM</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #25243a;
+      --muted: #77778c;
+      --line: #e8e6f0;
+      --surface: #ffffff;
+      --bg: #f7f6fb;
+      --purple: #7353d6;
+      --purple-dark: #5d3fc0;
+      --purple-soft: #f0ecff;
+      --green: #238265;
+      --red: #b4475d;
+      --shadow: 0 18px 55px rgba(42, 35, 81, .08);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--bg); }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .hidden { display: none !important; }
+    .login-screen {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(148, 119, 232, .14), transparent 32%),
+        radial-gradient(circle at 85% 85%, rgba(106, 175, 157, .13), transparent 30%),
+        #f7f6fb;
+    }
+    .login-card {
+      width: min(440px, 100%);
+      padding: 34px;
+      border: 1px solid rgba(232, 230, 240, .9);
+      border-radius: 24px;
+      background: rgba(255,255,255,.96);
+      box-shadow: var(--shadow);
+    }
+    .brand { display: flex; gap: 13px; align-items: center; }
+    .brand-mark {
+      width: 46px; height: 46px; display: grid; place-items: center;
+      border-radius: 15px; color: white; font-weight: 850; font-size: 20px;
+      background: linear-gradient(145deg, #a48bf2, #684acb);
+      box-shadow: 0 8px 20px rgba(115,83,214,.25);
+    }
+    .brand h1 { margin: 0; font-size: 17px; letter-spacing: -.02em; }
+    .brand p { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+    .login-card h2 { margin: 30px 0 7px; font-size: 25px; letter-spacing: -.04em; }
+    .login-intro { margin: 0 0 22px; color: var(--muted); font-size: 13px; line-height: 1.55; }
+    .form-stack { display: grid; gap: 14px; }
+    label { display: grid; gap: 7px; color: #59586c; font-size: 12px; font-weight: 700; }
+    input, select, textarea {
+      width: 100%; border: 1px solid var(--line); border-radius: 10px;
+      padding: 11px 12px; color: var(--ink); background: #fff; outline: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: #b7a7ed; box-shadow: 0 0 0 3px rgba(115,83,214,.12);
+    }
+    textarea { min-height: 105px; resize: vertical; line-height: 1.5; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px;
+      color: #4e4b62; background: #fff; font-size: 12px; font-weight: 750;
+      transition: .16s ease;
+    }
+    .btn:hover { border-color: #cfc5ef; transform: translateY(-1px); }
+    .btn.primary { border-color: var(--purple); color: #fff; background: var(--purple); }
+    .btn.primary:hover { background: var(--purple-dark); }
+    .btn.soft { border-color: #e4dcff; color: var(--purple-dark); background: var(--purple-soft); }
+    .btn.danger { color: var(--red); }
+    .btn:disabled { opacity: .6; cursor: wait; transform: none; }
+    .login-submit { width: 100%; margin-top: 5px; padding: 12px; }
+    .hint { margin: 17px 0 0; color: var(--muted); font-size: 11px; line-height: 1.55; }
+    .error-box, .notice-box {
+      padding: 12px 14px; border-radius: 11px; white-space: pre-wrap;
+      font-size: 12px; line-height: 1.5;
+    }
+    .error-box { color: #8d3043; border: 1px solid #f0cbd3; background: #fff2f4; }
+    .notice-box { color: #256b55; border: 1px solid #cce9dc; background: #eff9f4; }
+    .login-error { margin: 13px 0 0; }
+    .app-shell { min-height: 100vh; display: grid; grid-template-columns: 250px minmax(0,1fr); }
+    .sidebar {
+      position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column;
+      padding: 23px 15px; border-right: 1px solid var(--line); background: #fff;
+    }
+    .sidebar .brand { padding: 0 8px 22px; }
+    .sidebar .brand-mark { width: 39px; height: 39px; border-radius: 13px; font-size: 17px; }
+    .side-label { padding: 12px 11px 8px; color: #a0a0b0; font-size: 9px; font-weight: 850; letter-spacing: .13em; text-transform: uppercase; }
+    .nav { display: grid; gap: 5px; }
+    .nav button {
+      width: 100%; display: flex; align-items: center; gap: 11px; text-align: left;
+      padding: 11px 12px; border: 0; border-radius: 10px; color: #68677c; background: transparent;
+      font-size: 12px; font-weight: 700;
+    }
+    .nav button:hover { color: var(--purple-dark); background: #faf9fe; }
+    .nav button.active { color: var(--purple-dark); background: var(--purple-soft); }
+    .nav-icon { width: 20px; text-align: center; font-size: 16px; }
+    .sidebar-bottom { margin-top: auto; }
+    .side-note {
+      margin: 15px 5px; padding: 13px; border: 1px solid #ece6ff;
+      border-radius: 13px; color: #68617b; background: #faf8ff; font-size: 11px; line-height: 1.5;
+    }
+    .side-note b { display: block; margin-bottom: 4px; color: #403858; }
+    .profile {
+      display: flex; align-items: center; gap: 9px; padding: 14px 7px 0;
+      border-top: 1px solid var(--line); min-width: 0;
+    }
+    .avatar {
+      width: 34px; height: 34px; flex: none; display: grid; place-items: center;
+      border-radius: 50%; color: #6248bc; background: #eee9ff; font-size: 11px; font-weight: 850;
+    }
+    .profile-info { min-width: 0; }
+    .profile-info strong { display: block; font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .profile-info small { display: block; margin-top: 3px; color: var(--muted); font-size: 10px; }
+    .main { min-width: 0; }
+    .topbar {
+      height: 68px; display: flex; align-items: center; justify-content: space-between;
+      padding: 0 30px; border-bottom: 1px solid var(--line); background: rgba(255,255,255,.88);
+      position: sticky; top: 0; z-index: 5; backdrop-filter: blur(12px);
+    }
+    .breadcrumb { color: var(--muted); font-size: 11px; }
+    .breadcrumb strong { color: var(--ink); font-size: 12px; }
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+    .connection-pill { display: inline-flex; align-items: center; gap: 6px; padding: 7px 10px; border: 1px solid #d9eee4; border-radius: 99px; color: #28765e; background: #f0faf5; font-size: 10px; font-weight: 750; }
+    .connection-dot { width: 6px; height: 6px; border-radius: 50%; background: #35a47b; }
+    .content { max-width: 1500px; margin: auto; padding: 27px 30px 50px; }
+    .page-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+    .page-head h2 { margin: 0 0 5px; font-size: 24px; letter-spacing: -.04em; }
+    .page-head p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
+    .head-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .grid { display: grid; gap: 15px; }
+    .stats { grid-template-columns: repeat(3, minmax(0,1fr)); margin-bottom: 16px; }
+    .card {
+      min-width: 0; padding: 18px; border: 1px solid var(--line); border-radius: 15px;
+      background: var(--surface); box-shadow: 0 4px 16px rgba(42,35,81,.025);
+    }
+    .stat-card { position: relative; overflow: hidden; }
+    .stat-card:after {
+      content: ""; position: absolute; width: 90px; height: 90px; border-radius: 50%;
+      right: -30px; top: -36px; background: var(--purple-soft); opacity: .75;
+    }
+    .stat-label { color: var(--muted); font-size: 11px; font-weight: 700; }
+    .stat-number { margin-top: 12px; font-size: 29px; font-weight: 850; letter-spacing: -.05em; }
+    .stat-foot { margin-top: 4px; color: #9998a8; font-size: 10px; }
+    .card-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .card-title h3 { margin: 0; font-size: 14px; }
+    .card-title p { margin: 4px 0 0; color: var(--muted); font-size: 11px; }
+    .dashboard-grid { grid-template-columns: 1.25fr .85fr; }
+    .list { display: grid; }
+    .list-row { display: flex; align-items: center; gap: 10px; padding: 11px 0; border-bottom: 1px solid #f0eff4; }
+    .list-row:last-child { border-bottom: 0; padding-bottom: 0; }
+    .list-meta { flex: 1; min-width: 0; }
+    .list-meta strong { display: block; font-size: 11px; }
+    .list-meta small { display: block; margin-top: 4px; overflow: hidden; color: var(--muted); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+    .badge { display: inline-flex; align-items: center; padding: 5px 8px; border-radius: 99px; color: #6650b5; background: #f1edff; font-size: 9px; font-weight: 800; white-space: nowrap; }
+    .badge.green { color: #28745c; background: #eaf7f1; }
+    .badge.gray { color: #77778c; background: #f1f1f5; }
+    .table-wrap { overflow: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 670px; }
+    th { padding: 11px 10px; border-bottom: 1px solid var(--line); color: #9291a2; font-size: 9px; letter-spacing: .08em; text-align: left; text-transform: uppercase; }
+    td { padding: 12px 10px; border-bottom: 1px solid #f0eff4; font-size: 11px; vertical-align: middle; }
+    .table-select { min-width: 150px; padding: 7px 8px; font-size: 10px; }
+    .search { width: min(250px, 100%); padding: 9px 11px; font-size: 11px; }
+    .empty-state { padding: 28px 15px; color: var(--muted); text-align: center; font-size: 11px; line-height: 1.6; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .field-full { grid-column: 1 / -1; }
+    .inline-form { margin-bottom: 15px; }
+    .conversation-layout { display: grid; grid-template-columns: 290px minmax(0,1fr); gap: 14px; min-height: 510px; }
+    .thread-card { padding: 0; overflow: hidden; }
+    .thread-top { padding: 15px; border-bottom: 1px solid var(--line); }
+    .thread-top h3 { margin: 0 0 10px; font-size: 13px; }
+    .thread-list { max-height: 430px; overflow: auto; }
+    .thread {
+      display: flex; align-items: flex-start; gap: 9px; width: 100%; padding: 12px 13px;
+      border: 0; border-bottom: 1px solid #f1f0f5; text-align: left; background: white;
+    }
+    .thread:hover, .thread.selected { background: #faf8ff; }
+    .thread strong { display: block; font-size: 10px; }
+    .thread small { display: block; margin-top: 4px; color: var(--muted); font-size: 9px; }
+    .conversation-card { padding: 0; display: flex; flex-direction: column; min-height: 510px; overflow: hidden; }
+    .conversation-header { padding: 15px 17px; border-bottom: 1px solid var(--line); }
+    .conversation-header strong { display: block; font-size: 12px; }
+    .conversation-header small { display: block; margin-top: 4px; color: var(--muted); font-size: 10px; }
+    .messages { display: flex; flex: 1; flex-direction: column; gap: 10px; min-height: 230px; padding: 17px; overflow: auto; }
+    .message { max-width: 78%; padding: 10px 12px; border-radius: 13px 13px 13px 4px; color: #4c4a5d; background: #f1f1f6; font-size: 11px; line-height: 1.55; overflow-wrap: anywhere; }
+    .message.out { align-self: flex-end; border-radius: 13px 13px 4px 13px; color: #4d4077; background: #eee9ff; }
+    .message small { display: block; margin-top: 5px; color: #9291a1; font-size: 9px; text-align: right; }
+    .draft-form { padding: 14px 16px; border-top: 1px solid var(--line); }
+    .draft-form textarea { min-height: 72px; font-size: 11px; }
+    .draft-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; }
+    .draft-actions small { color: var(--muted); font-size: 9px; }
+    .faq-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    .faq-item { position: relative; }
+    .faq-item h3 { margin: 0 0 8px; font-size: 13px; }
+    .faq-item p { margin: 0; color: #68677c; font-size: 11px; line-height: 1.65; white-space: pre-wrap; }
+    .faq-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 13px; }
+    .faq-actions { display: flex; gap: 5px; }
+    .mini-btn { padding: 6px 8px; border: 1px solid var(--line); border-radius: 7px; color: #77758a; background: #fff; font-size: 9px; font-weight: 750; }
+    .mobile-nav { display: none; }
+    @media (max-width: 1050px) {
+      .app-shell { grid-template-columns: 220px minmax(0,1fr); }
+      .content { padding: 23px 20px 40px; }
+      .topbar { padding: 0 20px; }
+      .dashboard-grid { grid-template-columns: 1fr 1fr; }
+      .dashboard-grid > :first-child { grid-column: 1/-1; }
+    }
+    @media (max-width: 740px) {
+      .app-shell { display: block; }
+      .sidebar { display: none; }
+      .mobile-nav { display: inline-flex; }
+      .topbar { height: 60px; padding: 0 13px; }
+      .top-actions .connection-pill { display: none; }
+      .content { padding: 20px 13px 34px; }
+      .page-head { flex-direction: column; }
+      .stats, .dashboard-grid, .faq-grid { grid-template-columns: 1fr; }
+      .dashboard-grid > :first-child { grid-column: auto; }
+      .conversation-layout { grid-template-columns: 1fr; }
+      .thread-list { max-height: 210px; }
+      .conversation-card { min-height: 480px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .field-full { grid-column: auto; }
+      .search { width: 100%; }
+      .message { max-width: 90%; }
+    }
+  </style>
+</head>
+<body>
+  <section class="login-screen" id="loginScreen">
+    <div class="login-card">
+      <div class="brand">
+        <div class="brand-mark">Y</div>
+        <div><h1>Atendimento Ybera</h1><p>CRM privado de atendimento</p></div>
+      </div>
+      <h2>Bem-vinda de volta</h2>
+      <p class="login-intro">Entre com o e-mail e a senha da conta administradora cadastrada no Supabase.</p>
+      <form id="loginForm" class="form-stack">
+        <label>E-mail
+          <input type="email" name="email" autocomplete="username" placeholder="seu@email.com" required>
+        </label>
+        <label>Senha
+          <input type="password" name="password" autocomplete="current-password" placeholder="Sua senha" required>
+        </label>
+        <button class="btn primary login-submit" id="loginButton" type="submit">Entrar no painel</button>
+      </form>
+      <div id="loginError" class="error-box login-error hidden" role="alert"></div>
+      <p class="hint">O usuário e a senha não ficam gravados neste arquivo. O acesso é validado pelo Supabase.</p>
+    </div>
+  </section>
+
+  <div class="app-shell hidden" id="appShell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">Y</div>
+        <div><h1>Atendimento Ybera</h1><p>CRM da influenciadora</p></div>
+      </div>
+      <div class="side-label">Workspace</div>
+      <nav class="nav" id="sideNav">
+        <button class="active" type="button" data-view="dashboard"><span class="nav-icon">⌂</span>Visão geral</button>
+        <button type="button" data-view="contacts"><span class="nav-icon">▤</span>Contatos e CRM</button>
+        <button type="button" data-view="conversations"><span class="nav-icon">◌</span>Conversas</button>
+        <button type="button" data-view="faq"><span class="nav-icon">✦</span>Perguntas frequentes</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="side-note"><b>Você mantém o controle</b>As respostas ficam como rascunho. Este painel não envia mensagens ao Instagram.</div>
+        <div class="profile">
+          <div class="avatar">Y</div>
+          <div class="profile-info"><strong id="profileEmail">Conta conectada</strong><small>Área administrativa</small></div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="breadcrumb">Ybera Paris &nbsp;›&nbsp; <strong id="currentSection">Visão geral</strong></div>
+        <div class="top-actions">
+          <span class="connection-pill"><span class="connection-dot"></span><span id="topStatus">Supabase conectado</span></span>
+          <button class="btn mobile-nav" type="button" id="mobileNavButton">☰ Menu</button>
+          <button class="btn" type="button" id="logoutButton">Sair</button>
+        </div>
+      </header>
+      <div class="content">
+        <div id="appError" class="error-box hidden" role="alert" style="margin-bottom:15px"></div>
+        <div id="appNotice" class="notice-box hidden" style="margin-bottom:15px"></div>
+        <section id="viewRoot"></section>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    "use strict";
+
+    const SUPABASE_URL = "https://zbfbqhblxvegepcrutje.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_1TzriwGkC4qXbSem27HyNw_ydBRC3Oy";
+
+    const $ = selector => document.querySelector(selector);
+    const loginScreen = $("#loginScreen");
+    const appShell = $("#appShell");
+    const loginError = $("#loginError");
+    const appError = $("#appError");
+    const appNotice = $("#appNotice");
+    const viewRoot = $("#viewRoot");
+
+    let supabaseClient = null;
+    let currentUser = null;
+    let contacts = [];
+    let messages = [];
+    let faqItems = [];
+    let activeView = "dashboard";
+    let selectedContactId = "";
+    let contactSearch = "";
+    let loading = false;
+    let mobileMenu = null;
+
+    const stages = [
+      "Novo contato", "Em atendimento", "Necessidade identificada", "Oportunidade",
+      "Informações enviadas", "Aguardando retorno", "Agendamento", "Venda concluída",
+      "Pós-venda", "Encerrado"
+    ];
+    const views = {
+      dashboard: "Visão geral",
+      contacts: "Contatos e CRM",
+      conversations: "Conversas",
+      faq: "Perguntas frequentes"
+    };
+
+    function escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, ch => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[ch]));
+    }
+
+    function showError(message, target = appError) {
+      target.textContent = message;
+      target.classList.remove("hidden");
+    }
+    function clearError(target = appError) {
+      target.textContent = "";
+      target.classList.add("hidden");
+    }
+    function notify(message) {
+      appNotice.textContent = message;
+      appNotice.classList.remove("hidden");
+      window.clearTimeout(notify.timer);
+      notify.timer = window.setTimeout(() => appNotice.classList.add("hidden"), 3200);
+    }
+    function showLogin(message = "") {
+      loginScreen.classList.remove("hidden");
+      appShell.classList.add("hidden");
+      if (message) showError(message, loginError);
+      else clearError(loginError);
+    }
+    function showApp(user) {
+      currentUser = user;
+      $("#profileEmail").textContent = user?.email || "Conta conectada";
+      loginScreen.classList.add("hidden");
+      appShell.classList.remove("hidden");
+      setView(activeView);
+    }
+    function initials(name) {
+      return String(name || "Y").trim().split(/\s+/).slice(0, 2).map(part => part[0] || "").join("").toUpperCase();
+    }
+    function formatDate(value) {
+      if (!value) return "";
+      const date = new Date(value);
+      return Number.isNaN(date.getTime()) ? "" : date.toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
+    }
+    function stageOptions(current) {
+      return stages.map(stage => `<option value="${escapeHTML(stage)}" ${current === stage ? "selected" : ""}>${escapeHTML(stage)}</option>`).join("");
+    }
+
+    async function loadData() {
+      if (!supabaseClient || !currentUser || loading) return;
+      loading = true;
+      clearError();
+      $("#topStatus").textContent = "Carregando dados...";
+      try {
+        const [contactResult, messageResult, faqResult] = await Promise.all([
+          supabaseClient.from("contacts").select("*").order("updated_at", { ascending: false }),
+          supabaseClient.from("messages").select("*").order("created_at", { ascending: true }),
+          supabaseClient.from("faq_items").select("*").order("created_at", { ascending: false })
+        ]);
+
+        const errors = [
+          contactResult.error && "contacts: " + contactResult.error.message,
+          messageResult.error && "messages: " + messageResult.error.message,
+          faqResult.error && "faq_items: " + faqResult.error.message
+        ].filter(Boolean);
+
+        contacts = contactResult.data || [];
+        messages = messageResult.data || [];
+        faqItems = faqResult.data || [];
+        $("#topStatus").textContent = errors.length ? "Dados parcialmente carregados" : "Supabase conectado";
+
+        if (errors.length) {
+          showError("O painel abriu, mas houve erro ao consultar uma ou mais tabelas:\n" + errors.join("\n"));
+        }
+        renderView();
+      } catch (error) {
+        $("#topStatus").textContent = "Falha ao carregar";
+        showError("Não foi possível carregar os dados: " + (error?.message || String(error)));
+      } finally {
+        loading = false;
+      }
+    }
+
+    function setView(view) {
+      activeView = views[view] ? view : "dashboard";
+      $("#currentSection").textContent = views[activeView];
+      document.querySelectorAll("[data-view]").forEach(button => {
+        button.classList.toggle("active", button.dataset.view === activeView);
+      });
+      if (mobileMenu) {
+        mobileMenu.remove();
+        mobileMenu = null;
+      }
+      renderView();
+    }
+
+    function pageHeader(title, subtitle, action = "") {
+      return `<div class="page-head"><div><h2>${title}</h2><p>${subtitle}</p></div><div class="head-actions">${action}</div></div>`;
+    }
+
+    function renderView() {
+      if (!currentUser) return;
+      if (activeView === "dashboard") renderDashboard();
+      if (activeView === "contacts") renderContacts();
+      if (activeView === "conversations") renderConversations();
+      if (activeView === "faq") renderFAQ();
+    }
+
+    function renderDashboard() {
+      const openContacts = contacts.filter(contact => !["Encerrado", "Venda concluída"].includes(contact.stage)).length;
+      const draftCount = messages.filter(message => message.status === "draft").length;
+      const incomingCount = messages.filter(message => message.direction === "inbound").length;
+      const recent = contacts.slice(0, 5);
+
+      viewRoot.innerHTML = pageHeader(
+        "Visão geral",
+        "Acompanhe seus contatos, conversas registradas e materiais de atendimento.",
+        `<button class="btn primary" type="button" data-action="go-contacts">＋ Novo contato</button>`
+      ) + `
+        <div class="grid stats">
+          <article class="card stat-card"><div class="stat-label">Contatos cadastrados</div><div class="stat-number">${contacts.length}</div><div class="stat-foot">Registros salvos no Supabase</div></article>
+          <article class="card stat-card"><div class="stat-label">Em acompanhamento</div><div class="stat-number">${openContacts}</div><div class="stat-foot">Contatos ainda ativos no funil</div></article>
+          <article class="card stat-card"><div class="stat-label">Rascunhos de resposta</div><div class="stat-number">${draftCount}</div><div class="stat-foot">${incomingCount} mensagens recebidas registradas</div></article>
+        </div>
+        <div class="grid dashboard-grid">
+          <article class="card">
+            <div class="card-title"><div><h3>Contatos recentes</h3><p>Últimos registros atualizados</p></div><button class="btn" type="button" data-action="go-contacts">Ver contatos</button></div>
+            ${recent.length ? `<div class="list">${recent.map(contact => `
+              <div class="list-row"><div class="avatar">${escapeHTML(initials(contact.name))}</div>
+                <div class="list-meta"><strong>${escapeHTML(contact.name)}</strong><small>${escapeHTML(contact.interest || contact.instagram_username || "Sem interesse informado")}</small></div>
+                <span class="badge">${escapeHTML(contact.stage || "Novo contato")}</span>
+              </div>`).join("")}</div>` : `<div class="empty-state">Ainda não há contatos cadastrados.<br>Use “Novo contato” para adicionar o primeiro.</div>`}
+          </article>
+          <article class="card">
+            <div class="card-title"><div><h3>Central de atendimento</h3><p>Atalhos para as principais áreas</p></div></div>
+            <div class="list">
+              <div class="list-row"><div class="avatar">▤</div><div class="list-meta"><strong>Contatos e CRM</strong><small>Cadastro, classificação e etapa do atendimento</small></div><button class="btn" type="button" data-action="go-contacts">Abrir</button></div>
+              <div class="list-row"><div class="avatar">◌</div><div class="list-meta"><strong>Conversas</strong><small>Mensagens recebidas e rascunhos salvos</small></div><button class="btn" type="button" data-action="go-conversations">Abrir</button></div>
+              <div class="list-row"><div class="avatar">✦</div><div class="list-meta"><strong>Perguntas frequentes</strong><small>Respostas-base para consultar durante o atendimento</small></div><button class="btn" type="button" data-action="go-faq">Abrir</button></div>
+            </div>
+          </article>
+        </div>
+        <div class="notice-box" style="margin-top:15px">Este painel consulta os dados do Supabase. Mensagens reais do Instagram só serão exibidas quando o webhook/backend as gravar na tabela <b>messages</b>. Salvar um rascunho aqui não envia a mensagem.</div>
+      `;
+    }
+
+    function renderContacts() {
+      const filtered = contacts.filter(contact =>
+        [contact.name, contact.instagram_username, contact.interest, contact.category, contact.stage]
+          .join(" ").toLowerCase().includes(contactSearch.toLowerCase())
+      );
+      viewRoot.innerHTML = pageHeader(
+        "Contatos e CRM",
+        "Cadastre pessoas e acompanhe a etapa de cada atendimento.",
+        `<button class="btn primary" type="button" data-action="toggle-contact-form">＋ Novo contato</button>`
+      ) + `
+        <article class="card inline-form hidden" id="contactFormCard">
+          <div class="card-title"><div><h3>Novo contato</h3><p>O registro será salvo na tabela contacts do Supabase.</p></div><button class="btn" type="button" data-action="close-contact-form">Fechar</button></div>
+          <form id="contactForm" class="form-grid">
+            <label>Nome<input name="name" required maxlength="120" placeholder="Nome da pessoa"></label>
+            <label>Usuário do Instagram<input name="username" maxlength="120" placeholder="@usuario"></label>
+            <label>Interesse ou dúvida<input name="interest" maxlength="500" placeholder="Ex.: rotina capilar"></label>
+            <label>Classificação<select name="category"><option>Comercial</option><option>Pessoal</option><option>Ignorar</option></select></label>
+            <label class="field-full">Etapa<select name="stage">${stageOptions("Novo contato")}</select></label>
+            <div class="field-full"><button class="btn primary" id="saveContactButton" type="submit">Salvar contato</button></div>
+          </form>
+        </article>
+        <article class="card">
+          <div class="card-title"><div><h3>${contacts.length} contatos cadastrados</h3><p>As alterações são salvas no Supabase.</p></div><input class="search" id="contactSearch" type="search" placeholder="Buscar contato..." value="${escapeHTML(contactSearch)}"></div>
+          ${filtered.length ? `<div class="table-wrap"><table><thead><tr><th>Nome</th><th>Instagram</th><th>Interesse</th><th>Classificação</th><th>Etapa</th></tr></thead><tbody>
+          ${filtered.map(contact => `<tr>
+            <td><strong>${escapeHTML(contact.name)}</strong></td>
+            <td>${contact.instagram_username ? "@" + escapeHTML(String(contact.instagram_username).replace(/^@/, "")) : "—"}</td>
+            <td>${escapeHTML(contact.interest || "—")}</td>
+            <td><span class="badge">${escapeHTML(contact.category || "—")}</span></td>
+            <td><select class="table-select" data-stage-id="${escapeHTML(contact.id)}" aria-label="Etapa de ${escapeHTML(contact.name)}">${stageOptions(contact.stage)}</select></td>
+          </tr>`).join("")}
+          </tbody></table></div>` : `<div class="empty-state">${contacts.length ? "Nenhum contato corresponde à busca." : "Ainda não há contatos cadastrados."}</div>`}
+        </article>`;
+    }
+
+    function renderConversations() {
+      const selected = contacts.find(contact => String(contact.id) === String(selectedContactId)) || contacts[0] || null;
+      if (selected) selectedContactId = String(selected.id);
+      const contactMessages = selected ? messages.filter(message => String(message.contact_id) === String(selected.id)) : [];
+      viewRoot.innerHTML = pageHeader(
+        "Conversas",
+        "Consulte mensagens registradas e salve respostas como rascunho.",
+        `<span class="badge gray">${messages.length} mensagens no banco</span>`
+      ) + `
+        <div class="conversation-layout">
+          <article class="card thread-card">
+            <div class="thread-top"><h3>Contatos</h3><input class="search" id="conversationSearch" type="search" placeholder="Buscar contato..."></div>
+            <div class="thread-list" id="threadList">${renderThreadList(selected)}</div>
+          </article>
+          <article class="card conversation-card">
+            ${selected ? `
+              <div class="conversation-header"><strong>${escapeHTML(selected.name)} ${selected.instagram_username ? `<span style="color:#9291a2;font-weight:500">@${escapeHTML(String(selected.instagram_username).replace(/^@/, ""))}</span>` : ""}</strong><small>${escapeHTML(selected.interest || "Sem interesse informado")}</small></div>
+              <div class="messages" id="messageList">${contactMessages.length ? contactMessages.map(message => `
+                <div class="message ${message.direction === "outbound" ? "out" : ""}">
+                  ${escapeHTML(message.body)}
+                  <small>${message.direction === "inbound" ? "Recebida" : (message.status === "draft" ? "Rascunho" : "Enviada")} · ${escapeHTML(formatDate(message.created_at))}</small>
+                </div>`).join("") : `<div class="empty-state">Não há mensagens salvas para este contato.<br>Mensagens reais aparecerão aqui quando forem gravadas pelo webhook.</div>`}</div>
+              <form class="draft-form" id="draftForm">
+                <label>Rascunho de resposta<textarea name="body" required maxlength="5000" placeholder="Escreva uma resposta. Ela será salva como rascunho e não será enviada."></textarea></label>
+                <div class="draft-actions"><small>O envio deve ser feito manualmente no canal original.</small><button class="btn primary" id="saveDraftButton" type="submit">Salvar rascunho</button></div>
+              </form>
+            ` : `<div class="empty-state">Cadastre um contato para usar a área de conversas.</div>`}
+          </article>
+        </div>`;
+    }
+
+    function renderThreadList(selected, query = "") {
+      const filtered = contacts.filter(contact => contact.name.toLowerCase().includes(query.toLowerCase()));
+      if (!filtered.length) return `<div class="empty-state">Nenhum contato encontrado.</div>`;
+      return filtered.map(contact => {
+        const lastMessage = messages.filter(message => String(message.contact_id) === String(contact.id)).slice(-1)[0];
+        return `<button class="thread ${selected && String(selected.id) === String(contact.id) ? "selected" : ""}" type="button" data-contact-id="${escapeHTML(contact.id)}">
+          <span class="avatar">${escapeHTML(initials(contact.name))}</span>
+          <span class="list-meta"><strong>${escapeHTML(contact.name)}</strong><small>${escapeHTML(lastMessage?.body || contact.interest || "Sem mensagens registradas")}</small></span>
+        </button>`;
+      }).join("");
+    }
+
+    function renderFAQ() {
+      viewRoot.innerHTML = pageHeader(
+        "Perguntas frequentes",
+        "Cadastre respostas-base para consultar durante o atendimento.",
+        `<button class="btn primary" type="button" data-action="toggle-faq-form">＋ Nova pergunta</button>`
+      ) + `
+        <article class="card inline-form hidden" id="faqFormCard">
+          <div class="card-title"><div><h3 id="faqFormTitle">Adicionar pergunta</h3><p>As perguntas são salvas na tabela faq_items do Supabase.</p></div><button class="btn" type="button" data-action="cancel-faq-edit">Fechar</button></div>
+          <form id="faqForm" class="form-grid">
+            <input type="hidden" name="id">
+            <label class="field-full">Pergunta<input name="question" required maxlength="300" placeholder="Digite a pergunta frequente"></label>
+            <label class="field-full">Resposta<textarea name="answer" required maxlength="5000" placeholder="Escreva uma resposta segura e aprovada"></textarea></label>
+            <label>Categoria ou tag<input name="tag" maxlength="100" placeholder="Ex.: modo de uso"></label>
+            <label>Status<select name="active"><option value="true">Ativa</option><option value="false">Inativa</option></select></label>
+            <div class="field-full"><button class="btn primary" id="saveFaqButton" type="submit">Salvar pergunta</button></div>
+          </form>
+        </article>
+        ${faqItems.length ? `<div class="grid faq-grid">${faqItems.map(item => `
+          <article class="card faq-item">
+            <h3>${escapeHTML(item.question)}</h3>
+            <p>${escapeHTML(item.answer)}</p>
+            <div class="faq-meta">
+              <span class="badge ${item.active ? "green" : "gray"}">${escapeHTML(item.tag || (item.active ? "Ativa" : "Inativa"))}</span>
+              <div class="faq-actions">
+                <button class="mini-btn" type="button" data-edit-faq="${escapeHTML(item.id)}">Editar</button>
+                <button class="mini-btn" type="button" data-delete-faq="${escapeHTML(item.id)}">Excluir</button>
+              </div>
+            </div>
+          </article>`).join("")}</div>` : `<article class="card empty-state">Ainda não há perguntas frequentes cadastradas. Use “Nova pergunta” para adicionar uma resposta-base.</article>`}`;
+    }
+
+    async function handleLogin(event) {
+      event.preventDefault();
+
+      // O listener de submit está no document: event.currentTarget seria o document.
+      // event.target é o formulário que foi realmente enviado.
+      const formElement = event.target;
+      if (!(formElement instanceof HTMLFormElement) || formElement.id !== "loginForm") {
+        return;
+      }
+
+      clearError(loginError);
+
+      if (!supabaseClient) {
+        showError("A biblioteca de autenticação não carregou. Verifique a conexão e atualize a página.", loginError);
+        return;
+      }
+
+      const form = new FormData(formElement);
+      const email = String(form.get("email") || "").trim();
+      const password = String(form.get("password") || "");
+      const button = $("#loginButton");
+
+      if (!email || !password) {
+        showError("Preencha o e-mail e a senha.", loginError);
+        return;
+      }
+
+      button.disabled = true;
+      button.textContent = "Entrando...";
+
+      try {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({
+          email,
+          password
+        });
+
+        if (error) throw error;
+        if (!data?.user) throw new Error("O Supabase não confirmou o acesso.");
+
+        showApp(data.user);
+        await loadData();
+      } catch (error) {
+        showError("Não foi possível entrar: " + (error?.message || "confira o e-mail, a senha e a conexão."), loginError);
+      } finally {
+        button.disabled = false;
+        button.textContent = "Entrar no painel";
+      }
+    }
+
+    async function handleContactSubmit(event) {
+      event.preventDefault();
+      if (!currentUser) return showError("Sua sessão expirou. Entre novamente.");
+      const formElement = event.currentTarget;
+      const form = new FormData(formElement);
+      const button = $("#saveContactButton");
+      const username = String(form.get("username") || "").trim().replace(/^@/, "");
+      button.disabled = true;
+      try {
+        const { error } = await supabaseClient.from("contacts").insert({
+          owner_id: currentUser.id,
+          name: String(form.get("name") || "").trim(),
+          instagram_username: username || null,
+          interest: String(form.get("interest") || "").trim() || null,
+          category: form.get("category"),
+          stage: form.get("stage")
+        });
+        if (error) throw error;
+        formElement.reset();
+        $("#contactFormCard").classList.add("hidden");
+        notify("Contato salvo no Supabase.");
+        await loadData();
+      } catch (error) {
+        showError("Não foi possível salvar o contato: " + (error?.message || String(error)));
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    async function handleDraftSubmit(event) {
+      event.preventDefault();
+      if (!currentUser) return showError("Sua sessão expirou. Entre novamente.");
+      if (!selectedContactId) return showError("Selecione um contato antes de salvar um rascunho.");
+      const formElement = event.currentTarget;
+      const body = String(new FormData(formElement).get("body") || "").trim();
+      if (!body) return;
+      const button = $("#saveDraftButton");
+      button.disabled = true;
+      try {
+        const { error } = await supabaseClient.from("messages").insert({
+          owner_id: currentUser.id,
+          contact_id: selectedContactId,
+          direction: "outbound",
+          status: "draft",
+          body
+        });
+        if (error) throw error;
+        formElement.reset();
+        notify("Rascunho salvo. Nenhuma mensagem foi enviada.");
+        await loadData();
+      } catch (error) {
+        showError("Não foi possível salvar o rascunho: " + (error?.message || String(error)));
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    async function handleFaqSubmit(event) {
+      event.preventDefault();
+      if (!currentUser) return showError("Sua sessão expirou. Entre novamente.");
+      const form = new FormData(event.currentTarget);
+      const id = String(form.get("id") || "");
+      const payload = {
+        owner_id: currentUser.id,
+        question: String(form.get("question") || "").trim(),
+        answer: String(form.get("answer") || "").trim(),
+        tag: String(form.get("tag") || "").trim() || null,
+        active: form.get("active") === "true",
+        updated_at: new Date().toISOString()
+      };
+      const button = $("#saveFaqButton");
+      button.disabled = true;
+      try {
+        const query = id
+          ? supabaseClient.from("faq_items").update(payload).eq("id", id)
+          : supabaseClient.from("faq_items").insert(payload);
+        const { error } = await query;
+        if (error) throw error;
+        notify(id ? "Pergunta atualizada." : "Pergunta cadastrada.");
+        await loadData();
+      } catch (error) {
+        showError("Não foi possível salvar a pergunta: " + (error?.message || String(error)));
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    document.addEventListener("click", async event => {
+      const viewButton = event.target.closest("[data-view]");
+      if (viewButton) {
+        setView(viewButton.dataset.view);
+        return;
+      }
+      const action = event.target.closest("[data-action]")?.dataset.action;
+      if (action === "go-contacts") return setView("contacts");
+      if (action === "go-conversations") return setView("conversations");
+      if (action === "go-faq") return setView("faq");
+      if (action === "toggle-contact-form") {
+        $("#contactFormCard").classList.toggle("hidden");
+        return;
+      }
+      if (action === "close-contact-form") {
+        $("#contactFormCard").classList.add("hidden");
+        return;
+      }
+      if (action === "toggle-faq-form") {
+        $("#faqFormCard").classList.remove("hidden");
+        $("#faqForm").reset();
+        $("#faqForm [name=id]").value = "";
+        $("#faqFormTitle").textContent = "Adicionar pergunta";
+        $("#saveFaqButton").textContent = "Salvar pergunta";
+        return;
+      }
+      if (action === "cancel-faq-edit") {
+        $("#faqFormCard").classList.add("hidden");
+        return;
+      }
+
+      const contactButton = event.target.closest("[data-contact-id]");
+      if (contactButton) {
+        selectedContactId = String(contactButton.dataset.contactId);
+        renderConversations();
+        return;
+      }
+
+      const editButton = event.target.closest("[data-edit-faq]");
+      if (editButton) {
+        const item = faqItems.find(faq => String(faq.id) === String(editButton.dataset.editFaq));
+        if (!item) return;
+        setView("faq");
+        $("#faqFormCard").classList.remove("hidden");
+        $("#faqForm [name=id]").value = item.id;
+        $("#faqForm [name=question]").value = item.question || "";
+        $("#faqForm [name=answer]").value = item.answer || "";
+        $("#faqForm [name=tag]").value = item.tag || "";
+        $("#faqForm [name=active]").value = String(item.active);
+        $("#faqFormTitle").textContent = "Editar pergunta";
+        $("#saveFaqButton").textContent = "Salvar alterações";
+        return;
+      }
+
+      const deleteButton = event.target.closest("[data-delete-faq]");
+      if (deleteButton) {
+        const item = faqItems.find(faq => String(faq.id) === String(deleteButton.dataset.deleteFaq));
+        if (!item || !window.confirm(`Excluir a pergunta “${item.question}”?`)) return;
+        const { error } = await supabaseClient.from("faq_items").delete().eq("id", item.id);
+        if (error) showError("Não foi possível excluir a pergunta: " + error.message);
+        else {
+          notify("Pergunta excluída.");
+          await loadData();
+        }
+        return;
+      }
+
+      if (event.target.id === "logoutButton") {
+        if (supabaseClient) await supabaseClient.auth.signOut();
+        return;
+      }
+      if (event.target.id === "mobileNavButton") {
+        if (mobileMenu) {
+          mobileMenu.remove();
+          mobileMenu = null;
+          return;
+        }
+        mobileMenu = document.createElement("div");
+        mobileMenu.style.cssText = "position:fixed;z-index:20;top:56px;left:10px;right:10px;padding:8px;border:1px solid #e8e6f0;border-radius:12px;background:#fff;box-shadow:0 12px 35px #25243a22";
+        mobileMenu.innerHTML = Object.entries(views).map(([key, label]) =>
+          `<button type="button" data-view="${key}" style="display:block;width:100%;padding:12px;border:0;border-radius:8px;background:white;color:#4e4b62;text-align:left">${label}</button>`
+        ).join("");
+        document.body.appendChild(mobileMenu);
+      }
+    });
+
+    document.addEventListener("submit", event => {
+      if (event.target.id === "loginForm") handleLogin(event);
+      if (event.target.id === "contactForm") handleContactSubmit(event);
+      if (event.target.id === "draftForm") handleDraftSubmit(event);
+      if (event.target.id === "faqForm") handleFaqSubmit(event);
+    });
+
+    document.addEventListener("change", async event => {
+      const id = event.target.dataset.stageId;
+      if (!id || !currentUser) return;
+      const { error } = await supabaseClient.from("contacts")
+        .update({ stage: event.target.value, updated_at: new Date().toISOString() })
+        .eq("id", id);
+      if (error) {
+        showError("Não foi possível atualizar a etapa: " + error.message);
+        await loadData();
+      } else {
+        notify("Etapa do contato atualizada.");
+        await loadData();
+      }
+    });
+
+    document.addEventListener("input", event => {
+      if (event.target.id === "contactSearch") {
+        contactSearch = event.target.value;
+        const cursor = event.target.selectionStart;
+        renderContacts();
+        const input = $("#contactSearch");
+        input.focus();
+        input.setSelectionRange(cursor, cursor);
+      }
+      if (event.target.id === "conversationSearch") {
+        const list = $("#threadList");
+        const selected = contacts.find(contact => String(contact.id) === String(selectedContactId)) || contacts[0] || null;
+        list.innerHTML = renderThreadList(selected, event.target.value);
+      }
+    });
+
+    if (window.supabase?.createClient) {
+      supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+        auth: {
+          persistSession: false,
+          autoRefreshToken: false,
+          detectSessionInUrl: false
+        }
+      });
+    } else {
+      showError("A biblioteca do Supabase não carregou. Verifique a conexão com a internet.", loginError);
+      $("#loginButton").disabled = true;
+    }
+
+    if (supabaseClient) {
+      showLogin();
+
+      supabaseClient.auth.onAuthStateChange((event, session) => {
+        if (event === "SIGNED_OUT" || !session) {
+          currentUser = null;
+          contacts = [];
+          messages = [];
+          faqItems = [];
+          showLogin();
+        }
+      });
+    }
+
+    $("#sideNav").addEventListener("click", event => {
+      const button = event.target.closest("[data-view]");
+      if (button) setView(button.dataset.view);
+    });
+  </script>
+</body>
+</html>
