@@ -63,6 +63,33 @@ function timingSafeStringEqual(a, b) {
   return left.length === right.length && crypto.timingSafeEqual(left, right);
 }
 
+function normalizeTimestamp(value) {
+  if (value === null || value === undefined || value === "") {
+    return new Date().toISOString();
+  }
+
+  const numericValue = Number(value);
+
+  if (Number.isFinite(numericValue) && numericValue > 0) {
+    // Timestamps abaixo desse limite são tratados como segundos; os maiores, como milissegundos.
+    const milliseconds = numericValue < 1e12
+      ? numericValue * 1000
+      : numericValue;
+    const date = new Date(milliseconds);
+
+    if (Number.isFinite(date.getTime())) {
+      return date.toISOString();
+    }
+  }
+
+  const parsedDate = new Date(value);
+  if (Number.isFinite(parsedDate.getTime())) {
+    return parsedDate.toISOString();
+  }
+
+  return new Date().toISOString();
+}
+
 async function findOrCreateContact(senderId) {
   const matches = await supabaseRequest("contacts", {
     select: "id,owner_id",
@@ -243,10 +270,7 @@ app.post("/webhook", async (req, res) => {
 
         const contact = await findOrCreateContact(String(senderId));
 
-        const eventTime = Number(event.timestamp);
-        const createdAt = Number.isFinite(eventTime) && eventTime > 0
-          ? new Date(eventTime).toISOString()
-          : new Date().toISOString();
+        const createdAt = normalizeTimestamp(event.timestamp);
 
         await supabaseRequest("messages", {}, {
           method: "POST",
@@ -311,10 +335,9 @@ app.post("/webhook", async (req, res) => {
 
           const contact = await findOrCreateContact(String(senderId));
 
-          const eventTime = Number(value.timestamp ?? message.timestamp);
-          const createdAt = Number.isFinite(eventTime) && eventTime > 0
-            ? new Date(eventTime).toISOString()
-            : new Date().toISOString();
+          const createdAt = normalizeTimestamp(
+            value.timestamp ?? message.timestamp
+          );
 
           await supabaseRequest("messages", {}, {
             method: "POST",
