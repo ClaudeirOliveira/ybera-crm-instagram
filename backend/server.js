@@ -263,6 +263,75 @@ app.post("/webhook", async (req, res) => {
         savedCount += 1;
         diagnostics.savedMessages = savedCount;
       }
+
+      // A Meta também pode enviar mensagens no formato entry.changes.
+      for (const change of changes) {
+        if (change?.field !== "messages") continue;
+
+        const value = change?.value && typeof change.value === "object"
+          ? change.value
+          : {};
+        const changeMessages = Array.isArray(value.messages)
+          ? value.messages
+          : value.message && typeof value.message === "object"
+            ? [value.message]
+            : [];
+
+        for (const message of changeMessages) {
+          if (message?.is_echo) {
+            diagnostics.echoes += 1;
+            continue;
+          }
+
+          const senderId =
+            value.sender?.id ||
+            message?.sender?.id ||
+            message?.from?.id;
+
+          if (!senderId) {
+            diagnostics.ignoredNonMessageEvents += 1;
+            continue;
+          }
+
+          diagnostics.inboundMessageEvents += 1;
+
+          const text = typeof message.text === "string"
+            ? message.text.trim()
+            : "";
+
+          const attachmentTypes = Array.isArray(message.attachments)
+            ? message.attachments.map(item => item.type).filter(Boolean)
+            : [];
+
+          const body = text || (
+            attachmentTypes.length
+              ? `[Anexo do Instagram: ${attachmentTypes.join(", ")}]`
+              : "[Mensagem do Instagram sem texto]"
+          );
+
+          const contact = await findOrCreateContact(String(senderId));
+
+          const eventTime = Number(value.timestamp ?? message.timestamp);
+          const createdAt = Number.isFinite(eventTime) && eventTime > 0
+            ? new Date(eventTime).toISOString()
+            : new Date().toISOString();
+
+          await supabaseRequest("messages", {}, {
+            method: "POST",
+            body: [{
+              owner_id: contact.owner_id,
+              contact_id: contact.id,
+              direction: "inbound",
+              status: "received",
+              body,
+              created_at: createdAt
+            }]
+          });
+
+          savedCount += 1;
+          diagnostics.savedMessages = savedCount;
+        }
+      }
     }
 
     console.log(`Webhook processado. Diagnóstico: ${JSON.stringify(diagnostics)}.`);
