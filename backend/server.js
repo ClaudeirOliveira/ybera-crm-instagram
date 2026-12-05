@@ -161,7 +161,8 @@ app.post("/webhook", async (req, res) => {
       echoes: 0,
       ignoredNonMessageEvents: 0,
       savedMessages: 0,
-      changeFields: []
+      changeFields: [],
+      changeDetails: []
     };
 
     for (const entry of entries) {
@@ -178,6 +179,36 @@ app.post("/webhook", async (req, res) => {
         ) {
           diagnostics.changeFields.push(change.field);
         }
+
+        const value = change?.value && typeof change.value === "object"
+          ? change.value
+          : {};
+        const message = value.message && typeof value.message === "object"
+          ? value.message
+          : {};
+        const messages = Array.isArray(value.messages)
+          ? value.messages
+          : [];
+
+        diagnostics.changeDetails.push({
+          field: typeof change?.field === "string" ? change.field : "ausente",
+          valueKeys: Object.keys(value),
+          senderKeys: value.sender && typeof value.sender === "object"
+            ? Object.keys(value.sender)
+            : [],
+          recipientKeys: value.recipient && typeof value.recipient === "object"
+            ? Object.keys(value.recipient)
+            : [],
+          messageKeys: Object.keys(message),
+          messagesCount: messages.length,
+          firstMessageKeys: messages[0] && typeof messages[0] === "object"
+            ? Object.keys(messages[0])
+            : [],
+          hasTimestamp: value.timestamp !== undefined,
+          hasMessageText:
+            typeof message.text === "string" ||
+            messages.some(item => typeof item?.text === "string")
+        });
       }
 
       for (const event of events) {
