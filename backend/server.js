@@ -68,23 +68,29 @@ function normalizeTimestamp(value) {
     return new Date().toISOString();
   }
 
-  const numericValue = Number(value);
+  const numericValue = typeof value === "number"
+    ? value
+    : typeof value === "string" && value.trim() !== ""
+      ? Number(value.trim())
+      : NaN;
 
   if (Number.isFinite(numericValue) && numericValue > 0) {
-    // Timestamps abaixo desse limite são tratados como segundos; os maiores, como milissegundos.
+    // Converte segundos Unix para milissegundos; mantém timestamps já em milissegundos.
     const milliseconds = numericValue < 1e12
       ? numericValue * 1000
       : numericValue;
     const date = new Date(milliseconds);
 
-    if (Number.isFinite(date.getTime())) {
-      return date.toISOString();
-    }
+    return Number.isFinite(date.getTime())
+      ? date.toISOString()
+      : new Date().toISOString();
   }
 
-  const parsedDate = new Date(value);
-  if (Number.isFinite(parsedDate.getTime())) {
-    return parsedDate.toISOString();
+  if (typeof value === "string") {
+    const parsedDate = new Date(value);
+    if (Number.isFinite(parsedDate.getTime())) {
+      return parsedDate.toISOString();
+    }
   }
 
   return new Date().toISOString();
